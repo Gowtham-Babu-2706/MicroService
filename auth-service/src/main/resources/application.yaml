@@ -1,0 +1,22 @@
+
+spring:
+  application:
+    name: auth-service
+
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+server:
+  port: 8081
+
+app:
+  jwt:
+    private-key-location: file:${JWT_PRIVATE_KEY_PATH}
+    public-key-location: file:${JWT_PUBLIC_KEY_PATH}
+    expiration: 86400000
