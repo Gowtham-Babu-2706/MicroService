@@ -1,4 +1,4 @@
-package com.repospec.auth.service;
+package com.repospec.auth.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

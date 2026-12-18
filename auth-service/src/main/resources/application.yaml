@@ -8,6 +8,13 @@ spring:
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
 
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID}
+            client-secret: ${GITHUB_CLIENT_SECRET}
   jpa:
     hibernate:
       ddl-auto: update
@@ -20,3 +27,5 @@ app:
     private-key-location: file:${JWT_PRIVATE_KEY_PATH}
     public-key-location: file:${JWT_PUBLIC_KEY_PATH}
     expiration: 86400000
+
+

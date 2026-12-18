@@ -23,8 +23,8 @@ public class GithubAccount {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private UserEntity user;
 
-    @Column(name = "github_user_id", nullable = false, unique = true)
-    private String githubUserId;
+    @Column(name = "login", nullable = false, unique = true)
+    private String Login;
 
     @Column(
             name = "access_token",
@@ -32,6 +32,10 @@ public class GithubAccount {
             columnDefinition = "TEXT"
     )
     private String accessToken;
+
+    private long githubId;
+
+    private String gitHubProfileUrl;
 
     private LocalDateTime createdAt;
 
