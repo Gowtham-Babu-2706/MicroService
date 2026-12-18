@@ -5,7 +5,6 @@ import com.repospec.auth.dto.AuthResponse;
 import com.repospec.auth.dto.LoginRequestDto;
 import com.repospec.auth.dto.RegisterRequestDto;
 import com.repospec.auth.service.AuthService;
-import jakarta.annotation.PostConstruct;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
-    private AuthService authService;
+    private final AuthService authService;
 
     public AuthController(AuthService authService) {
         this.authService = authService;
@@ -30,7 +29,13 @@ public class AuthController {
     public ResponseEntity<AuthResponse> userLogin(@RequestBody LoginRequestDto loginRequest)
     {
         AuthResponse authResponse = authService.userLogin(loginRequest);
-        return  ResponseEntity.status(HttpStatus.ACCEPTED).body(authResponse);
+        return  ResponseEntity.status(HttpStatus.OK).body(authResponse);
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<AuthResponse> me(@RequestHeader("Authorization") String authHeader)
+    {
+        AuthResponse authResponse = authService.me(authHeader);
+        return ResponseEntity.status(HttpStatus.OK).body(authResponse);
+    }
 }

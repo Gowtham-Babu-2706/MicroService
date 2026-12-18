@@ -6,11 +6,14 @@ import com.repospec.auth.dto.LoginRequestDto;
 import com.repospec.auth.dto.RegisterRequestDto;
 import com.repospec.auth.entity.UserEntity;
 import com.repospec.auth.exception.InvalidCredentialsException;
+import com.repospec.auth.exception.TokenMissingException;
 import com.repospec.auth.exception.UserAlreadyExist;
 import com.repospec.auth.exception.UserNotFoundException;
 import com.repospec.auth.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Service
 public class AuthService {
@@ -68,5 +71,25 @@ public class AuthService {
         response.setTokentype("Bearer");
 
         return response;
+    }
+
+    public AuthResponse me(String authHeader)
+    {
+        if(authHeader == null || !authHeader.startsWith("Bearer "))
+        {
+            throw new TokenMissingException("The Token is Missing / Tampered/ Invalid");
+        }
+        String token = authHeader.substring(7);
+        UUID userid = UUID.fromString(jwtService.extractUserId(token));
+        UserEntity user = userDataAccess.findById(userid).orElseThrow(()-> new UserNotFoundException("User Not Found"));
+
+        AuthResponse authResponse = new AuthResponse();
+        authResponse.setUsername(user.getUsername());
+        authResponse.setEmail(user.getEmail());
+        authResponse.setUserid(user.getId());
+        authResponse.setTokentype("Bearer ");
+        authResponse.setToken(token);
+        return authResponse;
+
     }
 }

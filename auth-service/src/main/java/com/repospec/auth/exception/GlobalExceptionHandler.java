@@ -40,5 +40,14 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
     }
+    public ResponseEntity<ErrorResponse> handleTokenMissingException(TokenMissingException e)
+    {
+        ErrorResponse errorResponse = new ErrorResponse(
+                403,
+                e.getMessage(),
+                LocalDateTime.now().toString()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+    }
 
 }
