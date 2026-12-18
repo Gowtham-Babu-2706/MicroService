@@ -18,11 +18,9 @@ import java.util.Collections;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private JwtService jwtService;
-    private UserDataAccess userDataAccess;
 
-    public JwtAuthenticationFilter(JwtService jwtService, UserDataAccess userDataAccess) {
+    public JwtAuthenticationFilter(JwtService jwtService) {
         this.jwtService = jwtService;
-        this.userDataAccess = userDataAccess;
     }
 
     @Override
@@ -41,10 +39,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if(jwtService.isValidToken(token))
             {
                 Claims claims = jwtService.extractAllClaims(token);
-                String email  = claims.getSubject();
-
-                UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(email,null, Collections.emptyList());
+                String userid  = claims.getSubject();
+                UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(userid,null, Collections.emptyList());
                 SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
+            }else {
+                SecurityContextHolder.clearContext();
             }
         }catch (Exception e)
         {

@@ -47,11 +47,11 @@ public class JwtService {
         publicKey = keyFactory.generatePublic(new X509EncodedKeySpec(publicBytes));
     }
 
-    public String generateToken(String email)
+    public String generateToken(String userid)
     {
         Date now = new Date();
         return Jwts.builder()
-                .subject(email)
+                .subject(userid)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expiration))
                 .signWith(privateKey,Jwts.SIG.RS256)
@@ -76,7 +76,7 @@ public class JwtService {
     {
         try {
             Claims claims = extractAllClaims(token);
-            return claims.getSubject()!=null && claims.getExpiration()!=null && claims.getExpiration().after(new Date());
+            return claims.getSubject()!=null &&  !claims.getSubject().isBlank() &&claims.getExpiration()!=null && claims.getExpiration().after(new Date());
         } catch (Exception e) {
             return false;
         }
