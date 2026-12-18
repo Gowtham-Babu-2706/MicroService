@@ -9,5 +9,5 @@ import java.util.UUID;
 
 @Repository
 public interface UserDataAccess extends JpaRepository<UserEntity, UUID> {
-    Optional<UserDataAccess> findByEmail(String email);
+    Optional<UserEntity> findByEmail(String email);
 }

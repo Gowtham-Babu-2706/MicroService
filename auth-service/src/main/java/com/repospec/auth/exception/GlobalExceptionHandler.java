@@ -31,4 +31,14 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
     }
+    public ResponseEntity<ErrorResponse> handleUserAlreadyExistException(UserAlreadyExist e)
+    {
+        ErrorResponse errorResponse = new ErrorResponse(
+                409,
+                e.getMessage(),
+                LocalDateTime.now().toString()
+        );
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+    }
+
 }
