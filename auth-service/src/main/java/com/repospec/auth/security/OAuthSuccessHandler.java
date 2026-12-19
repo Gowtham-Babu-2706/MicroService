@@ -9,6 +9,7 @@ import com.repospec.auth.service.AuthService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
@@ -41,8 +42,13 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
 
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
-        String user_id = request.getSession(false).getAttribute("GITHUB_CONNECT_USER_ID").toString();
-        request.getSession(false).removeAttribute("GITHUB_CONNECT_USER_ID");
+        HttpSession session = request.getSession(false);
+        if(session == null)
+        {
+            throw new IllegalStateException("The Session Is Lost");
+        }
+        String user_id = (String) session.getAttribute("GITHUB_CONNECT_USER_ID");
+        session.removeAttribute("GITHUB_CONNECT_USER_ID");
 
         if(user_id == null)
         {
@@ -54,11 +60,12 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
         String profileUrl = oAuth2User.getAttribute("html_url");
         String githubIdValue = oAuth2User.getAttribute("id");
 
-        if(githubIdValue == null && login == null)
+        if(githubIdValue == null || login == null)
         {
             throw new IllegalStateException("Required Github Information is Missing");
         }
 
+        assert githubIdValue != null;
         Long githubId = Long.valueOf(githubIdValue);
 
         if(!(authentication instanceof OAuth2AuthenticationToken authenticationToken))
