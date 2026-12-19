@@ -52,6 +52,7 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
         }
 
         OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
+        assert oAuth2User != null;
         String login = oAuth2User.getAttribute("login");
         String profileUrl = oAuth2User.getAttribute("html_url");
         Integer githubIdValue = oAuth2User.getAttribute("id");
