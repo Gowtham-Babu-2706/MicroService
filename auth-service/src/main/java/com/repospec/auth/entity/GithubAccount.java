@@ -24,7 +24,7 @@ public class GithubAccount {
     private UserEntity user;
 
     @Column(name = "login", nullable = false, unique = true)
-    private String Login;
+    private String login;
 
     @Column(
             name = "access_token",
@@ -33,6 +33,7 @@ public class GithubAccount {
     )
     private String accessToken;
 
+    @Column(unique = true)
     private long githubId;
 
     private String gitHubProfileUrl;

@@ -1,16 +1,19 @@
 package com.repospec.auth.service;
 
+import com.repospec.auth.dataaccess.GitHubAccountDataAccess;
 import com.repospec.auth.dataaccess.UserDataAccess;
 import com.repospec.auth.dto.AuthResponse;
 import com.repospec.auth.dto.ChangePassword;
 import com.repospec.auth.dto.LoginRequestDto;
 import com.repospec.auth.dto.RegisterRequestDto;
+import com.repospec.auth.entity.GithubAccount;
 import com.repospec.auth.entity.UserEntity;
 import com.repospec.auth.exception.InvalidCredentialsException;
 import com.repospec.auth.exception.TokenMissingException;
 import com.repospec.auth.exception.UserAlreadyExist;
 import com.repospec.auth.exception.UserNotFoundException;
 import com.repospec.auth.security.JwtService;
+import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -22,11 +25,13 @@ public class AuthService {
     private final UserDataAccess userDataAccess;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final GitHubAccountDataAccess gitHubAccountDataAccess;
 
-    public AuthService(UserDataAccess userDataAccess, PasswordEncoder passwordEncoder,JwtService jwtService) {
+    public AuthService(UserDataAccess userDataAccess, PasswordEncoder passwordEncoder, JwtService jwtService, GitHubAccountDataAccess gitHubAccountDataAccess) {
         this.userDataAccess = userDataAccess;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.gitHubAccountDataAccess = gitHubAccountDataAccess;
     }
 
     public AuthResponse userRegistration(RegisterRequestDto requestData)
@@ -105,5 +110,29 @@ public class AuthService {
         userDataAccess.save(user);
         AuthResponse authResponse = new AuthResponse(jwtService.generateToken(String.valueOf(user.getId())),"Bearer",user.getUsername(),user.getId(),user.getEmail());
         return authResponse;
+    }
+
+    @Transactional
+    public void connectGithubAccount(UUID user_id, Long githubId, String login, String profileUrl, String accessToken) {
+        UserEntity user = userDataAccess.findById(user_id).orElseThrow(()-> new UserNotFoundException("The User Not Found"));
+
+        if(gitHubAccountDataAccess.existsByUser_Id(user_id))
+        {
+            throw new IllegalStateException("Github Account Is Already Connected");
+        }
+
+        if(gitHubAccountDataAccess.existsByGithubId(githubId))
+        {
+            throw new IllegalStateException("This Github Account is Already Connected");
+        }
+
+        GithubAccount githubAccount = new GithubAccount();
+        githubAccount.setUser(user);
+        githubAccount.setGitHubProfileUrl(profileUrl);
+        githubAccount.setGithubId(githubId);
+        githubAccount.setLogin(login);
+        githubAccount.setAccessToken(accessToken);
+
+        gitHubAccountDataAccess.save(githubAccount);
     }
 }

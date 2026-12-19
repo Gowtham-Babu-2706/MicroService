@@ -10,4 +10,6 @@ import java.util.UUID;
 @Repository
 public interface GitHubAccountDataAccess  extends JpaRepository<GithubAccount, UUID> {
     Optional<GithubAccount> findByGithubId(long githubId);
+    boolean existsByUser_Id(UUID userId);
+    boolean existsByGithubId(long githubId);
 }

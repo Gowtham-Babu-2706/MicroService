@@ -30,7 +30,7 @@ public class UserEntity {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
-    private GithubAccount oauthAccounts ;
+    private GithubAccount githubAccount ;
 
     private LocalDateTime createdAt;
 

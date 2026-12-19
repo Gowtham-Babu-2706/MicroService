@@ -5,6 +5,7 @@ import com.repospec.auth.dataaccess.GitHubAccountDataAccess;
 import com.repospec.auth.dataaccess.UserDataAccess;
 import com.repospec.auth.entity.GithubAccount;
 import com.repospec.auth.entity.UserEntity;
+import com.repospec.auth.service.AuthService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -17,6 +18,7 @@ import org.springframework.security.web.authentication.AuthenticationSuccessHand
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
+import java.util.UUID;
 
 @Component
 public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
@@ -24,106 +26,56 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
     private final OAuth2AuthorizedClientService authorizedClientService;
     private final GitHubAccountDataAccess gitHubAccountDataAccess;
     private final UserDataAccess userDataAccess;
-    private JwtService jwtService;
+    private final AuthService authService;
 
     public OAuthSuccessHandler(
             OAuth2AuthorizedClientService authorizedClientService,
             GitHubAccountDataAccess gitHubAccountDataAccess,
-            UserDataAccess userDataAccess) {
+            UserDataAccess userDataAccess, AuthService authService) {
 
         this.authorizedClientService = authorizedClientService;
         this.gitHubAccountDataAccess = gitHubAccountDataAccess;
         this.userDataAccess = userDataAccess;
+        this.authService = authService;
     }
 
     @Override
-    public void onAuthenticationSuccess(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            Authentication authentication)
-            throws IOException, ServletException {
+    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
+        String user_id = request.getSession(false).getAttribute("GITHUB_CONNECT_USER_ID").toString();
+        request.getSession(false).removeAttribute("GITHUB_CONNECT_USER_ID");
 
-        OAuth2User oauth2User =
-                (OAuth2User) authentication.getPrincipal();
-
-        String email = oauth2User.getAttribute("email");
-        String login = oauth2User.getAttribute("login");
-        String profileUrl = oauth2User.getAttribute("html_url");
-
-        Number githubIdValue = oauth2User.getAttribute("id");
-        Long githubId = githubIdValue.longValue();
-
-        String accessToken = null;
-
-        if (authentication instanceof OAuth2AuthenticationToken oauthToken) {
-
-            OAuth2AuthorizedClient client =
-                    authorizedClientService.loadAuthorizedClient(
-                            oauthToken.getAuthorizedClientRegistrationId(),
-                            oauthToken.getName()
-                    );
-
-            if (client != null && client.getAccessToken() != null) {
-                accessToken = client.getAccessToken().getTokenValue();
-            }
+        if(user_id == null)
+        {
+            throw new IllegalStateException("Github Connection Request not Found");
         }
 
-        if (accessToken == null || login == null || githubId == null) {
-            throw new IllegalStateException(
-                    "Required GitHub authentication information is missing"
-            );
+        OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
+        String login = oAuth2User.getAttribute("login");
+        String profileUrl = oAuth2User.getAttribute("html_url");
+        String githubIdValue = oAuth2User.getAttribute("id");
+
+        if(githubIdValue == null && login == null)
+        {
+            throw new IllegalStateException("Required Github Information is Missing");
         }
 
-        final String token = accessToken;
+        Long githubId = Long.valueOf(githubIdValue);
 
-        GithubAccount githubAccount =
-                gitHubAccountDataAccess.findByGithubId(githubId)
-                        .orElseGet(() -> {
+        if(!(authentication instanceof OAuth2AuthenticationToken authenticationToken))
+        {
+            throw new IllegalStateException("Invalid Auth Authetication");
+        }
 
-                            UserEntity user = new UserEntity();
+        OAuth2AuthorizedClient oAuth2AuthorizedClient = authorizedClientService.loadAuthorizedClient(authenticationToken.getAuthorizedClientRegistrationId(),authenticationToken.getName());
 
-                            user.setUsername(login);
-                            user.setEmail(email);
+        if(oAuth2AuthorizedClient==null || oAuth2AuthorizedClient.getAccessToken() ==null)
+        {
+            throw  new IllegalStateException("Github Access Token Is missing");
+        }
 
-                            UserEntity savedUser =
-                                    userDataAccess.save(user);
+        String accessToken = oAuth2AuthorizedClient.getAccessToken().getTokenValue();
 
-                            GithubAccount account = new GithubAccount();
-
-                            account.setGithubId(githubId);
-                            account.setLogin(login);
-                            account.setAccessToken(token);
-                            account.setGitHubProfileUrl(profileUrl);
-
-                            account.setUser(savedUser);
-
-                            return gitHubAccountDataAccess.save(account);
-                        });
-
-        // Update existing account information
-        githubAccount.setAccessToken(token);
-        githubAccount.setLogin(login);
-        githubAccount.setGitHubProfileUrl(profileUrl);
-
-        gitHubAccountDataAccess.save(githubAccount);
-
-        // Next: Generate your application JWT and redirect to frontend.
-        UserEntity userEntity = githubAccount.getUser();
-
-        String jwt = jwtService.generateToken(userEntity.getId().toString());
-
-        String redirectUrl =
-                "http://localhost:5173/login-success"
-                        + "?token=" + java.net.URLEncoder.encode(
-                        jwt, java.nio.charset.StandardCharsets.UTF_8)
-                        + "&username=" + java.net.URLEncoder.encode(
-                        userEntity.getUsername(),
-                        java.nio.charset.StandardCharsets.UTF_8
-                );
-
-
-
-        response.sendRedirect(redirectUrl);
+        authService.connectGithubAccount(UUID.fromString(user_id),githubId,login,profileUrl,accessToken);
 
     }
 }
