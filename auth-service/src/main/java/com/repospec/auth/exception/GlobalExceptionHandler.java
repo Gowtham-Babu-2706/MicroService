@@ -22,6 +22,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
 
+    @ExceptionHandler
     public ResponseEntity<ErrorResponse> handleInvalidCredentialsExcetion(InvalidCredentialsException e)
     {
         ErrorResponse errorResponse = new ErrorResponse(
@@ -31,6 +32,8 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
     }
+
+    @ExceptionHandler
     public ResponseEntity<ErrorResponse> handleUserAlreadyExistException(UserAlreadyExist e)
     {
         ErrorResponse errorResponse = new ErrorResponse(
@@ -38,8 +41,10 @@ public class GlobalExceptionHandler {
                 e.getMessage(),
                 LocalDateTime.now().toString()
         );
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(errorResponse);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
     }
+
+    @ExceptionHandler
     public ResponseEntity<ErrorResponse> handleTokenMissingException(TokenMissingException e)
     {
         ErrorResponse errorResponse = new ErrorResponse(

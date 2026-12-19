@@ -87,7 +87,7 @@ public class AuthService {
         authResponse.setUsername(user.getUsername());
         authResponse.setEmail(user.getEmail());
         authResponse.setUserid(user.getId());
-        authResponse.setTokentype("Bearer ");
+        authResponse.setTokentype("Bearer");
         authResponse.setToken(token);
         return authResponse;
 
