@@ -1,9 +1,6 @@
 
 package com.repospec.auth.security;
 
-import com.repospec.auth.dataaccess.GitHubAccountDataAccess;
-import com.repospec.auth.dataaccess.UserDataAccess;
-
 import com.repospec.auth.service.AuthService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

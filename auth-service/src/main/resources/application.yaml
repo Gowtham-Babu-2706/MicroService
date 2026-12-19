@@ -28,5 +28,5 @@ app:
     public-key-location: file:${JWT_PUBLIC_KEY_PATH}
     expiration: 86400000
   frontend:
-    url: ${FRONTEND_URL}
+    url: ${FRONTEND_URL:http://localhost:5173}
 
