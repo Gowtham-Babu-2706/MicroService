@@ -3,13 +3,13 @@ package com.repospec.auth.security;
 
 import com.repospec.auth.dataaccess.GitHubAccountDataAccess;
 import com.repospec.auth.dataaccess.UserDataAccess;
-import com.repospec.auth.entity.GithubAccount;
-import com.repospec.auth.entity.UserEntity;
+
 import com.repospec.auth.service.AuthService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
@@ -24,19 +24,15 @@ import java.util.UUID;
 @Component
 public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
 
+    @Value("${app.frontend.url}")
+    private String frontendUrl;
     private final OAuth2AuthorizedClientService authorizedClientService;
-    private final GitHubAccountDataAccess gitHubAccountDataAccess;
-    private final UserDataAccess userDataAccess;
     private final AuthService authService;
 
     public OAuthSuccessHandler(
-            OAuth2AuthorizedClientService authorizedClientService,
-            GitHubAccountDataAccess gitHubAccountDataAccess,
-            UserDataAccess userDataAccess, AuthService authService) {
+            OAuth2AuthorizedClientService authorizedClientService, AuthService authService) {
 
         this.authorizedClientService = authorizedClientService;
-        this.gitHubAccountDataAccess = gitHubAccountDataAccess;
-        this.userDataAccess = userDataAccess;
         this.authService = authService;
     }
 
@@ -82,6 +78,8 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
         String accessToken = oAuth2AuthorizedClient.getAccessToken().getTokenValue();
 
         authService.connectGithubAccount(UUID.fromString(user_id),githubId,login,profileUrl,accessToken);
+
+        response.sendRedirect(frontendUrl+"/github-connected");
 
     }
 }
