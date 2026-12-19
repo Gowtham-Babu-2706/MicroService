@@ -40,7 +40,7 @@ public class AuthService {
         AuthResponse response = new AuthResponse();
         response.setUserid(saveduser.getId());
         response.setEmail(saveduser.getEmail());
-        response.setToken(jwtService.generateToken(saveduser.getEmail()));
+        response.setToken(jwtService.generateToken(String.valueOf(saveduser.getId())));
         response.setTokentype("Bearer");
         response.setUsername(saveduser.getUsername());
         return response;
@@ -67,7 +67,7 @@ public class AuthService {
         response.setUserid(user.getId());
         response.setEmail(user.getEmail());
         response.setUsername(user.getUsername());
-        response.setToken(jwtService.generateToken(user.getEmail()));
+        response.setToken(jwtService.generateToken(String.valueOf(user.getId())));
         response.setTokentype("Bearer");
 
         return response;
