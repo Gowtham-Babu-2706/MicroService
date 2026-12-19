@@ -2,6 +2,7 @@ package com.repospec.auth.service;
 
 import com.repospec.auth.dataaccess.UserDataAccess;
 import com.repospec.auth.dto.AuthResponse;
+import com.repospec.auth.dto.ChangePassword;
 import com.repospec.auth.dto.LoginRequestDto;
 import com.repospec.auth.dto.RegisterRequestDto;
 import com.repospec.auth.entity.UserEntity;
@@ -13,6 +14,7 @@ import com.repospec.auth.security.JwtService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -91,5 +93,17 @@ public class AuthService {
         authResponse.setToken(token);
         return authResponse;
 
+    }
+
+    public AuthResponse changePassword(ChangePassword changingRequest) {
+
+        UserEntity user = userDataAccess.findByEmail(changingRequest.getEmail()).orElseThrow(()->new UserNotFoundException("User Not Found "));
+        if(!Objects.equals(user.getPassword(), passwordEncoder.encode(changingRequest.getOldPassword()))){
+            throw new InvalidCredentialsException("the Old Password Not Matching");
+        }
+        user.setPassword(passwordEncoder.encode(changingRequest.getNewPassword()));
+        userDataAccess.save(user);
+        AuthResponse authResponse = new AuthResponse(jwtService.generateToken(String.valueOf(user.getId())),"Bearer",user.getUsername(),user.getId(),user.getEmail());
+        return authResponse;
     }
 }

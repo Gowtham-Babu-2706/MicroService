@@ -2,6 +2,7 @@ package com.repospec.auth.controller;
 
 
 import com.repospec.auth.dto.AuthResponse;
+import com.repospec.auth.dto.ChangePassword;
 import com.repospec.auth.dto.LoginRequestDto;
 import com.repospec.auth.dto.RegisterRequestDto;
 import com.repospec.auth.service.AuthService;
@@ -36,6 +37,12 @@ public class AuthController {
     public ResponseEntity<AuthResponse> me(@RequestHeader("Authorization") String authHeader)
     {
         AuthResponse authResponse = authService.me(authHeader);
+        return ResponseEntity.status(HttpStatus.OK).body(authResponse);
+    }
+
+    public ResponseEntity<AuthResponse> changePassword(@RequestBody ChangePassword changingRequest)
+    {
+        AuthResponse authResponse = authService.changePassword(changingRequest);
         return ResponseEntity.status(HttpStatus.OK).body(authResponse);
     }
 }
