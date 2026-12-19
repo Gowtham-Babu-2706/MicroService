@@ -53,6 +53,7 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.OK).body(authResponse);
     }
 
+    @GetMapping("/github/connect")
     public ResponseEntity<Map<String,String>> connectGithub(Principal principal, HttpServletRequest httpServletRequest)
     {
         httpServletRequest.getSession(true).setAttribute("GITHUB_CONNECT_USER_ID",principal.getName());

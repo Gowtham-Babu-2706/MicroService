@@ -103,8 +103,8 @@ public class AuthService {
     public AuthResponse changePassword(ChangePassword changingRequest) {
 
         UserEntity user = userDataAccess.findByEmail(changingRequest.getEmail()).orElseThrow(()->new UserNotFoundException("User Not Found "));
-        if(!Objects.equals(user.getPassword(), passwordEncoder.encode(changingRequest.getOldPassword()))){
-            throw new InvalidCredentialsException("the Old Password Not Matching");
+        if(!passwordEncoder.matches(changingRequest.getOldPassword(), user.getPassword())) {
+            throw new InvalidCredentialsException("The Old Password Not Matching");
         }
         user.setPassword(passwordEncoder.encode(changingRequest.getNewPassword()));
         userDataAccess.save(user);

@@ -58,15 +58,14 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
         OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
         String login = oAuth2User.getAttribute("login");
         String profileUrl = oAuth2User.getAttribute("html_url");
-        String githubIdValue = oAuth2User.getAttribute("id");
+        Integer githubIdValue = oAuth2User.getAttribute("id");
 
         if(githubIdValue == null || login == null)
         {
             throw new IllegalStateException("Required Github Information is Missing");
         }
 
-        assert githubIdValue != null;
-        Long githubId = Long.valueOf(githubIdValue);
+        Long githubId = githubIdValue.longValue();
 
         if(!(authentication instanceof OAuth2AuthenticationToken authenticationToken))
         {
