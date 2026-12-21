@@ -17,7 +17,6 @@ import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -34,6 +33,21 @@ public class AuthService {
         this.gitHubAccountDataAccess = gitHubAccountDataAccess;
     }
 
+    private AuthResponse buildAuthResponse(UserEntity user, String token) {
+        GithubAccount githubAccount = user.getGithubAccount();
+        boolean githubConnected = githubAccount != null;
+        String githubUsername = githubAccount != null ? githubAccount.getLogin() : null;
+        return AuthResponse.builder()
+                .token(token)
+                .tokentype("Bearer")
+                .username(user.getUsername())
+                .userid(user.getId())
+                .email(user.getEmail())
+                .githubConnected(githubConnected)
+                .githubUsername(githubUsername)
+                .build();
+    }
+
     public AuthResponse userRegistration(RegisterRequestDto requestData)
     {
         if (userDataAccess.findByEmail(requestData.getEmail()).isPresent()) {
@@ -44,13 +58,7 @@ public class AuthService {
         user.setEmail(requestData.getEmail());
         user.setPassword(passwordEncoder.encode(requestData.getPassword()));
         UserEntity saveduser = userDataAccess.save(user);
-        AuthResponse response = new AuthResponse();
-        response.setUserid(saveduser.getId());
-        response.setEmail(saveduser.getEmail());
-        response.setToken(jwtService.generateToken(String.valueOf(saveduser.getId())));
-        response.setTokentype("Bearer");
-        response.setUsername(saveduser.getUsername());
-        return response;
+        return buildAuthResponse(saveduser, jwtService.generateToken(String.valueOf(saveduser.getId())));
     }
 
     public AuthResponse userLogin(LoginRequestDto requestData) {
@@ -69,15 +77,7 @@ public class AuthService {
         }
 
         // 3. Generate response
-        AuthResponse response = new AuthResponse();
-
-        response.setUserid(user.getId());
-        response.setEmail(user.getEmail());
-        response.setUsername(user.getUsername());
-        response.setToken(jwtService.generateToken(String.valueOf(user.getId())));
-        response.setTokentype("Bearer");
-
-        return response;
+        return buildAuthResponse(user, jwtService.generateToken(String.valueOf(user.getId())));
     }
 
     public AuthResponse me(String authHeader)
@@ -90,14 +90,7 @@ public class AuthService {
         UUID userid = UUID.fromString(jwtService.extractUserId(token));
         UserEntity user = userDataAccess.findById(userid).orElseThrow(()-> new UserNotFoundException("User Not Found"));
 
-        AuthResponse authResponse = new AuthResponse();
-        authResponse.setUsername(user.getUsername());
-        authResponse.setEmail(user.getEmail());
-        authResponse.setUserid(user.getId());
-        authResponse.setTokentype("Bearer");
-        authResponse.setToken(token);
-        return authResponse;
-
+        return buildAuthResponse(user, token);
     }
 
     public AuthResponse changePassword(ChangePassword changingRequest) {
@@ -107,9 +100,8 @@ public class AuthService {
             throw new InvalidCredentialsException("The Old Password Not Matching");
         }
         user.setPassword(passwordEncoder.encode(changingRequest.getNewPassword()));
-        userDataAccess.save(user);
-        AuthResponse authResponse = new AuthResponse(jwtService.generateToken(String.valueOf(user.getId())),"Bearer",user.getUsername(),user.getId(),user.getEmail());
-        return authResponse;
+        UserEntity savedUser = userDataAccess.save(user);
+        return buildAuthResponse(savedUser, jwtService.generateToken(String.valueOf(savedUser.getId())));
     }
 
     @Transactional

@@ -35,6 +35,9 @@ build/
 
 .env
 
+/src/main/resources/Keys/private.pem
+/src/main/resources/Keys/public.pem
+
 
 # JWT keys
 *.pem

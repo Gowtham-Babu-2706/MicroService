@@ -15,4 +15,6 @@ public class AuthResponse {
     private String username;
     private UUID userid;
     private String email;
+    private boolean githubConnected;
+    private String githubUsername;
 }
