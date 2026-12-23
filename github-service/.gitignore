@@ -30,8 +30,15 @@ build/
 !**/src/test/**/build/
 
 
-#env Files
+# Environment files
 .env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+#public Keys
+/src/main/resource/Keys/public.pem
 
 ### VS Code ###
 .vscode/
