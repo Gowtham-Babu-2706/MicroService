@@ -22,7 +22,7 @@ app:
 
   auth:
     auth-service:
-      url: = ${AUTH_SERVICE_URL:http://localhost:8081}
+      url: ${AUTH_SERVICE_URL:http://localhost:8081}
 
   internal:
     service-secret : ${INTERNAL_SERVICE_SECRET}
