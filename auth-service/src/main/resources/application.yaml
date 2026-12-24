@@ -32,3 +32,4 @@ app:
     url: ${FRONTEND_URL:http://localhost:5173}
   internal:
     service-secret: ${INTERNAL_SERVICE_SECRET}
+
