@@ -1,26 +1,32 @@
+
 server:
   port: 8080
 
 spring:
   application:
     name: api-gateway
+
   cloud:
     gateway:
       server:
         webflux:
+          discovery:
+            locator:
+              enabled: false
+
           routes:
             - id: auth-service
-              uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+              uri: lb://AUTH-SERVICE
               predicates:
                 - Path=/api/v1/auth/**
 
             - id: auth-service-oauth2
-              uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+              uri: lb://AUTH-SERVICE
               predicates:
                 - Path=/oauth2/**,/login/oauth2/**
 
             - id: github-service
-              uri: ${GITHUB_SERVICE_URL:http://localhost:8082}
+              uri: lb://GITHUB-SERVICE
               predicates:
                 - Path=/api/v1/github/**
 
@@ -44,14 +50,24 @@ spring:
                 allowCredentials: true
                 maxAge: 3600
 
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+  instance:
+    prefer-ip-address: true
+
 management:
   endpoints:
     web:
       exposure:
         include: health,info,gateway
-    health:
-      probes:
-        enabled: true
+  health:
+    probes:
+      enabled: true
 
 info:
   app:
@@ -60,6 +76,6 @@ info:
 
 logging:
   level:
-    org.springframework.cloud.gateway: DEBUG;
-    reactor.netty.http.server: DEBUG;
-    reactor.netty.http.client: DEBUG;
+    org.springframework.cloud.gateway: DEBUG
+    reactor.netty.http.server: DEBUG
+    reactor.netty.http.client: DEBUG
