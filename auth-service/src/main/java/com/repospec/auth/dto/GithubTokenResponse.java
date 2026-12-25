@@ -1,4 +1,10 @@
 package com.repospec.auth.dto;
 
-public record GithubTokenResponse(String accessToken) {
+import lombok.AllArgsConstructor;
+import lombok.Data;
+
+@Data
+@AllArgsConstructor
+public class GithubTokenResponse {
+    private String accessToken;
 }

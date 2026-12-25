@@ -18,7 +18,7 @@ server:
 
 app:
   jwt:
-    public-key-location: ${JWT_PUBLIC_KEY_PATH}
+    public-key-location: file:${JWT_PUBLIC_KEY_PATH}
 
   auth:
     auth-service:

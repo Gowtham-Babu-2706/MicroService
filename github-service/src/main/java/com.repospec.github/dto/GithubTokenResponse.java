@@ -1,10 +1,10 @@
 package com.repospec.github.dto;
 
-import lombok.Builder;
-import lombok.Data;
-import lombok.RequiredArgsConstructor;
 
-@Builder
+import lombok.Data;
+
+
+
 @Data
 public class GithubTokenResponse {
     private String accessToken;

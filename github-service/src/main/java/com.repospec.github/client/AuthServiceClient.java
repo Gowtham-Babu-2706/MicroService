@@ -1,31 +1,19 @@
 package com.repospec.github.client;
 
+
 import com.repospec.github.dto.GithubTokenResponse;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.util.UUID;
 
-@Component
-public class AuthServiceClient {
 
-    private final RestClient restClient;
+@FeignClient(name = "auth-service")
+public interface AuthServiceClient {
 
-    @Value("${app.internal.service-secret}")
-    private String serviceSecret;
-
-    public AuthServiceClient(RestClient restClient) {
-        this.restClient = restClient;
-    }
-
-    public GithubTokenResponse getGitHubToken(UUID userId)
-    {
-        return restClient.get()
-                .uri("/internal/user/{userId}/github-token",userId)
-                .header("X-Internal-Service-Key",serviceSecret)
-                .retrieve()
-                .body(GithubTokenResponse.class);
-    }
+    @GetMapping("/internal/user/{userId}/github-token")
+    GithubTokenResponse getGithubToken(@PathVariable UUID userId, @RequestHeader("X-Internal-Service-Key") String provideSecret);
 
 }
