@@ -7,4 +7,5 @@ import lombok.Data;
 @AllArgsConstructor
 public class GithubTokenResponse {
     private String accessToken;
+    private String login;
 }

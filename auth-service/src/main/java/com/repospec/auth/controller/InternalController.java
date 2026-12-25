@@ -33,6 +33,6 @@ public class InternalController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         GithubAccount githubAccount = gitHubAccountDataAccess.findByUser_Id(userId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"User Not Found"));
-        return new GithubTokenResponse(githubAccount.getAccessToken());
+        return new GithubTokenResponse(githubAccount.getAccessToken(),githubAccount.getLogin());
     }
 }
