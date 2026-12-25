@@ -6,6 +6,7 @@ import com.repospec.github.dto.GithubRepositoryResponse;
 import com.repospec.github.dto.GithubTokenResponse;
 import com.repospec.github.entity.GithubRepository;
 import com.repospec.github.exceptionhandling.BadRequestException;
+import com.repospec.github.exceptionhandling.ForbiddenException;
 import com.repospec.github.exceptionhandling.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.core.ParameterizedTypeReference;
@@ -182,5 +183,15 @@ public class RepositoryService {
         response.setStars(repo.getStars());
         response.setUpdatedAt(repo.getUpdatedAt());
         return response;
+    }
+
+    public void deleteRepositoryById(UUID id, UUID userId) {
+        GithubRepository githubRepository = repositoryDataAccess.findById(id).orElseThrow(()-> new ResourceNotFoundException("Repository Not Found"));
+        if(userId.equals(githubRepository.getUserId()))
+        {
+            repositoryDataAccess.delete(githubRepository);
+        }else {
+            throw new ForbiddenException("ur Not The User For this Repository");
+        }
     }
 }

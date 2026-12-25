@@ -120,5 +120,17 @@ public class RepositoryController {
         return ResponseEntity.status(HttpStatus.OK).body(repositoryService.getRepositoryById(id));
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteRepositoryById(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt)
+    {
+        String subject = jwt.getSubject();
+        if(subject == null || subject.isBlank())
+        {
+            throw  new IllegalStateException("The Useid Not Found");
+        }
+        UUID userId = UUID.fromString(subject);
+        repositoryService.deleteRepositoryById(id,userId);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
 
 }
