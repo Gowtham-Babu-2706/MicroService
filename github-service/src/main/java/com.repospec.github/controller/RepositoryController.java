@@ -5,7 +5,6 @@ import com.repospec.github.client.AuthServiceClient;
 import com.repospec.github.dto.GithubRepositoryRequest;
 import com.repospec.github.dto.GithubRepositoryResponse;
 import com.repospec.github.dto.GithubTokenResponse;
-import com.repospec.github.entity.GithubRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -78,7 +77,12 @@ public class RepositoryController {
     @PostMapping("/save/bulk")
     public ResponseEntity<Void> saveAllRepo(@RequestBody List<GithubRepositoryRequest> body,@AuthenticationPrincipal Jwt jwt)
     {
-        UUID userId = UUID.fromString(jwt.getSubject());
+        String subject = jwt.getSubject();
+        if(subject == null || subject.isBlank())
+        {
+            throw new IllegalStateException("the Userid Not Found");
+        }
+        UUID userId = UUID.fromString(subject);
         repositoryService.saveAllRepo(body,userId);
         return ResponseEntity.status(HttpStatus.CREATED).build();
 
@@ -87,7 +91,12 @@ public class RepositoryController {
     @PostMapping("/save")
     public ResponseEntity<Void> saveRepository(@RequestBody GithubRepositoryRequest body,@AuthenticationPrincipal Jwt jwt)
     {
-        UUID userId = UUID.fromString(jwt.getSubject());
+        String subject = jwt.getSubject();
+        if(subject == null || subject.isBlank())
+        {
+            throw new IllegalStateException("the Userid Not Found");
+        }
+        UUID userId = UUID.fromString(subject);
         repositoryService.saveRepository(body,userId);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
@@ -95,7 +104,12 @@ public class RepositoryController {
     @GetMapping
     public ResponseEntity<List<GithubRepositoryResponse>> getAllMyRepositories(@AuthenticationPrincipal Jwt jwt)
     {
-        UUID userId = UUID.fromString(jwt.getSubject());
+        String subject = jwt.getSubject();
+        if(subject == null || subject.isBlank())
+        {
+            throw new IllegalStateException("the Userid Not Found");
+        }
+        UUID userId = UUID.fromString(subject);
         List<GithubRepositoryResponse> repositoryResponses = repositoryService.getAllMyRepositories(userId);
         return ResponseEntity.status(HttpStatus.OK).body(repositoryResponses);
     }
