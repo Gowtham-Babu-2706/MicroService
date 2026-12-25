@@ -2,6 +2,7 @@ package com.repospec.github.controller;
 
 import com.repospec.github.Service.RepositoryService;
 import com.repospec.github.client.AuthServiceClient;
+import com.repospec.github.dto.GithubRepositoryRequest;
 import com.repospec.github.dto.GithubRepositoryResponse;
 import com.repospec.github.dto.GithubTokenResponse;
 import org.springframework.beans.factory.annotation.Value;
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -75,5 +77,13 @@ public class RepositoryController {
         return ResponseEntity.status(HttpStatus.OK).body(repositoryService.fetchAllRepoFromGitHub(githubTokenResponse));
     }
 
+    @PostMapping("/fetch/save")
+    public ResponseEntity<Void> saveAllRepo(@RequestBody List<GithubRepositoryRequest> body,@AuthenticationPrincipal Jwt jwt)
+    {
+        UUID userId = UUID.fromString(jwt.getSubject());
+        repositoryService.saveAllRepo(body,userId);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+
+    }
 
 }

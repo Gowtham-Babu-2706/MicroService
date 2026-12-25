@@ -1,14 +1,20 @@
 package com.repospec.github.Service;
 
 import com.repospec.github.dataaccess.RepositoryDataAccess;
+import com.repospec.github.dto.GithubRepositoryRequest;
 import com.repospec.github.dto.GithubRepositoryResponse;
 import com.repospec.github.dto.GithubTokenResponse;
+import com.repospec.github.entity.GithubRepository;
+import com.repospec.github.exceptionhandling.BadRequestException;
+import jakarta.transaction.Transactional;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class RepositoryService {
@@ -24,6 +30,7 @@ public class RepositoryService {
                 .defaultHeader("User-Agent","RepoSpec-App")
                 .defaultHeader("X-GitHub-API-Version","2026-03-10")
                 .build();
+
     }
 
     public List<GithubRepositoryResponse> fetchAllRepoFromGitHub(GithubTokenResponse response) {
@@ -61,4 +68,37 @@ public class RepositoryService {
     }
 
 
+    @Transactional
+    public void saveAllRepo(List<GithubRepositoryRequest> body, UUID userId) {
+        if(body == null || body.isEmpty())
+        {
+            throw new BadRequestException("There Is no Data In Their");
+        }
+        Instant fetchedAt = Instant.now();
+        List<GithubRepository> allRepos = body.stream().map(
+                repo-> {
+                    GithubRepository githubRepository = new GithubRepository();
+                    githubRepository.setUserId(userId);
+                    githubRepository.setCloneUrl(repo.getCloneUrl());
+                    githubRepository.setCreatedAt(repo.getCreatedAt());
+                    githubRepository.setDefaultBranch(repo.getDefaultBranch());
+                    githubRepository.setDescription(repo.getDescription());
+                    githubRepository.setFetchedAt(fetchedAt);
+                    githubRepository.setForks(repo.getForks());
+                    githubRepository.setFullName(repo.getFullName());
+                    githubRepository.setGithubRepositoryId(repo.getGithubRepositoryId());
+                    githubRepository.setHtmlUrl(repo.getHtmlUrl());
+                    githubRepository.setIsFork(repo.getIsFork());
+                    githubRepository.setIsPrivate(repo.getIsPrivate());
+                    githubRepository.setLanguage(repo.getLanguage());
+                    githubRepository.setName(repo.getName());
+                    githubRepository.setOpenIssues(repo.getOpenIssues());
+                    githubRepository.setPushedAt(repo.getPushedAt());
+                    githubRepository.setSize(repo.getSize());
+                    githubRepository.setStars(repo.getStars());
+                    githubRepository.setUpdatedAt(repo.getUpdatedAt());
+                    return githubRepository;
+                }).toList();
+        repositoryDataAccess.saveAll(allRepos);
+    }
 }

@@ -25,6 +25,8 @@ public class GithubRepositoryResponse {
     @JsonProperty("private")
     private Boolean isPrivate;
 
+    private Long size;
+
     private String description;
 
     private String language;
