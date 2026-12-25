@@ -6,6 +6,7 @@ import com.repospec.github.dto.GithubRepositoryResponse;
 import com.repospec.github.dto.GithubTokenResponse;
 import com.repospec.github.entity.GithubRepository;
 import com.repospec.github.exceptionhandling.BadRequestException;
+import com.repospec.github.exceptionhandling.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
@@ -100,5 +101,86 @@ public class RepositoryService {
                     return githubRepository;
                 }).toList();
         repositoryDataAccess.saveAll(allRepos);
+    }
+
+    public void saveRepository(GithubRepositoryRequest repo, UUID userId) {
+        Instant fetchedAt = Instant.now();
+        GithubRepository githubRepository = new GithubRepository();
+        githubRepository.setUserId(userId);
+        githubRepository.setCloneUrl(repo.getCloneUrl());
+        githubRepository.setCreatedAt(repo.getCreatedAt());
+        githubRepository.setDefaultBranch(repo.getDefaultBranch());
+        githubRepository.setDescription(repo.getDescription());
+        githubRepository.setFetchedAt(fetchedAt);
+        githubRepository.setForks(repo.getForks());
+        githubRepository.setFullName(repo.getFullName());
+        githubRepository.setGithubRepositoryId(repo.getGithubRepositoryId());
+        githubRepository.setHtmlUrl(repo.getHtmlUrl());
+        githubRepository.setIsFork(repo.getIsFork());
+        githubRepository.setIsPrivate(repo.getIsPrivate());
+        githubRepository.setLanguage(repo.getLanguage());
+        githubRepository.setName(repo.getName());
+        githubRepository.setOpenIssues(repo.getOpenIssues());
+        githubRepository.setPushedAt(repo.getPushedAt());
+        githubRepository.setSize(repo.getSize());
+        githubRepository.setStars(repo.getStars());
+        githubRepository.setUpdatedAt(repo.getUpdatedAt());
+        repositoryDataAccess.save(githubRepository);
+    }
+
+    public List<GithubRepositoryResponse> getAllMyRepositories(UUID userId) {
+
+        List<GithubRepository> repositories =
+                repositoryDataAccess.findAllByUserId(userId);
+
+        List<GithubRepositoryResponse> responses = new ArrayList<>();
+        for (GithubRepository repo : repositories) {
+
+            GithubRepositoryResponse response = new GithubRepositoryResponse();
+
+            response.setCloneUrl(repo.getCloneUrl());
+            response.setCreatedAt(repo.getCreatedAt());
+            response.setDefaultBranch(repo.getDefaultBranch());
+            response.setDescription(repo.getDescription());
+            response.setForks(repo.getForks());
+            response.setFullName(repo.getFullName());
+            response.setGithubRepositoryId(repo.getGithubRepositoryId());
+            response.setHtmlUrl(repo.getHtmlUrl());
+            response.setIsFork(repo.getIsFork());
+            response.setIsPrivate(repo.getIsPrivate());
+            response.setLanguage(repo.getLanguage());
+            response.setName(repo.getName());
+            response.setOpenIssues(repo.getOpenIssues());
+            response.setPushedAt(repo.getPushedAt());
+            response.setSize(repo.getSize());
+            response.setStars(repo.getStars());
+            response.setUpdatedAt(repo.getUpdatedAt());
+            responses.add(response);
+        }
+
+        return responses;
+    }
+
+    public GithubRepositoryResponse getRepositoryById(UUID id) {
+        GithubRepository repo = repositoryDataAccess.findById(id).orElseThrow(()-> new ResourceNotFoundException("The Repository didnt exist"));
+        GithubRepositoryResponse response = new GithubRepositoryResponse();
+        response.setCloneUrl(repo.getCloneUrl());
+        response.setCreatedAt(repo.getCreatedAt());
+        response.setDefaultBranch(repo.getDefaultBranch());
+        response.setDescription(repo.getDescription());
+        response.setForks(repo.getForks());
+        response.setFullName(repo.getFullName());
+        response.setGithubRepositoryId(repo.getGithubRepositoryId());
+        response.setHtmlUrl(repo.getHtmlUrl());
+        response.setIsFork(repo.getIsFork());
+        response.setIsPrivate(repo.getIsPrivate());
+        response.setLanguage(repo.getLanguage());
+        response.setName(repo.getName());
+        response.setOpenIssues(repo.getOpenIssues());
+        response.setPushedAt(repo.getPushedAt());
+        response.setSize(repo.getSize());
+        response.setStars(repo.getStars());
+        response.setUpdatedAt(repo.getUpdatedAt());
+        return response;
     }
 }

@@ -5,15 +5,13 @@ import com.repospec.github.client.AuthServiceClient;
 import com.repospec.github.dto.GithubRepositoryRequest;
 import com.repospec.github.dto.GithubRepositoryResponse;
 import com.repospec.github.dto.GithubTokenResponse;
+import com.repospec.github.entity.GithubRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
@@ -77,7 +75,7 @@ public class RepositoryController {
         return ResponseEntity.status(HttpStatus.OK).body(repositoryService.fetchAllRepoFromGitHub(githubTokenResponse));
     }
 
-    @PostMapping("/fetch/save")
+    @PostMapping("/save/bulk")
     public ResponseEntity<Void> saveAllRepo(@RequestBody List<GithubRepositoryRequest> body,@AuthenticationPrincipal Jwt jwt)
     {
         UUID userId = UUID.fromString(jwt.getSubject());
@@ -85,5 +83,28 @@ public class RepositoryController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
 
     }
+
+    @PostMapping("/save")
+    public ResponseEntity<Void> saveRepository(@RequestBody GithubRepositoryRequest body,@AuthenticationPrincipal Jwt jwt)
+    {
+        UUID userId = UUID.fromString(jwt.getSubject());
+        repositoryService.saveRepository(body,userId);
+        return ResponseEntity.status(HttpStatus.CREATED).build();
+    }
+
+    @GetMapping
+    public ResponseEntity<List<GithubRepositoryResponse>> getAllMyRepositories(@AuthenticationPrincipal Jwt jwt)
+    {
+        UUID userId = UUID.fromString(jwt.getSubject());
+        List<GithubRepositoryResponse> repositoryResponses = repositoryService.getAllMyRepositories(userId);
+        return ResponseEntity.status(HttpStatus.OK).body(repositoryResponses);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<GithubRepositoryResponse> getRepositoryById(@PathVariable UUID id)
+    {
+        return ResponseEntity.status(HttpStatus.OK).body(repositoryService.getRepositoryById(id));
+    }
+
 
 }
