@@ -113,11 +113,19 @@ public class RepositoryController {
         List<GithubRepositoryResponse> repositoryResponses = repositoryService.getAllMyRepositories(userId);
         return ResponseEntity.status(HttpStatus.OK).body(repositoryResponses);
     }
-
     @GetMapping("/{id}")
     public ResponseEntity<GithubRepositoryResponse> getRepositoryById(@PathVariable UUID id)
     {
         return ResponseEntity.status(HttpStatus.OK).body(repositoryService.getRepositoryById(id));
+    }
+
+
+    @GetMapping
+    public ResponseEntity<List<GithubRepositoryResponse>> getRepositoryBySearch(@RequestParam String name,@RequestParam String language,@RequestParam int star)
+    {
+        List<GithubRepositoryResponse> repositoryResponse = repositoryService.getRepositoryBySearch(name,language,star);
+        return ResponseEntity.status(HttpStatus.OK).body(repositoryResponse);
+
     }
 
     @DeleteMapping("/{id}")
@@ -132,5 +140,7 @@ public class RepositoryController {
         repositoryService.deleteRepositoryById(id,userId);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
+
+
 
 }

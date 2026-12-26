@@ -183,9 +183,15 @@ public class RepositoryService {
         response.setUpdatedAt(repo.getUpdatedAt());
         return response;
     }
+
+
     @Transactional
     public void deleteRepositoryById(UUID id, UUID userId) {
         GithubRepository githubRepository = repositoryDataAccess.findByUserIdAndId(userId,id).orElseThrow(()->new ResourceNotFoundException("the Repository Not Found"));
         repositoryDataAccess.delete(githubRepository);
+    }
+
+    public List<GithubRepositoryResponse> getRepositoryBySearch(String name, String language, int star) {
+        return null;
     }
 }
