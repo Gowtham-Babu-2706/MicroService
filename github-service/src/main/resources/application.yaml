@@ -13,7 +13,7 @@ spring:
       ddl-auto: update
 
 server:
-  port: 8082
+  port: ${PORT:8082}
 
 
 app:
