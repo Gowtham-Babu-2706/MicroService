@@ -191,7 +191,7 @@ public class RepositoryService {
         repositoryDataAccess.delete(githubRepository);
     }
 
-    public List<GithubRepositoryResponse> getRepositoryBySearch(String name, String language, int star) {
-        return null;
-    }
+//    public List<GithubRepositoryResponse> getRepositoryBySearch(String name, String language, int star) {
+//        return null;
+//    }
 }

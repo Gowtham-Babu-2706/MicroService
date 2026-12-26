@@ -120,13 +120,13 @@ public class RepositoryController {
     }
 
 
-    @GetMapping
-    public ResponseEntity<List<GithubRepositoryResponse>> getRepositoryBySearch(@RequestParam String name,@RequestParam String language,@RequestParam int star)
-    {
-        List<GithubRepositoryResponse> repositoryResponse = repositoryService.getRepositoryBySearch(name,language,star);
-        return ResponseEntity.status(HttpStatus.OK).body(repositoryResponse);
-
-    }
+//    @GetMapping
+//    public ResponseEntity<List<GithubRepositoryResponse>> getRepositoryBySearch(@RequestParam String name,@RequestParam String language,@RequestParam int star)
+//    {
+//        List<GithubRepositoryResponse> repositoryResponse = repositoryService.getRepositoryBySearch(name,language,star);
+//        return ResponseEntity.status(HttpStatus.OK).body(repositoryResponse);
+//
+//    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRepositoryById(@PathVariable UUID id,@AuthenticationPrincipal Jwt jwt)
