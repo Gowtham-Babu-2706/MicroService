@@ -29,7 +29,14 @@ spring:
               uri: ${GITHUB_SERVICE_URL:http://localhost:8082}
               predicates:
                 - Path=/api/v1/github/**
+
+            - id: repository-service
+              uri: ${GITHUB_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/repo/**
+
           globalcors:
+            add-to-simple-url-handler-mapping: true
             cors-configurations:
               '[/**]':
                 allowed-origins:
@@ -47,6 +54,7 @@ spring:
                   - Location
                 allow-credentials: true
                 max-age: 3600
+
 management:
   endpoints:
     web:
