@@ -11,7 +11,6 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.security.interfaces.RSAPublicKey;
 
@@ -41,7 +40,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(
                         auth->auth
-                                .requestMatchers("/internal/**").permitAll()
+                                .requestMatchers("/internal/**","/health/**").permitAll()
                                 .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2->oauth2.jwt(jwt->{}))

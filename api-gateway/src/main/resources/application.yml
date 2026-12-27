@@ -35,6 +35,20 @@ spring:
               predicates:
                 - Path=/api/v1/repo/**
 
+            - id: auth-service-health
+              uri: ${AUTH_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/v1/internal/auth/health
+              filters:
+                - SetPath=/health/pulse
+
+            - id: github-service-health
+              uri: ${GITHUB_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/internal/github/health
+              filters:
+                - SetPath=/health/pulse
+
           globalcors:
             add-to-simple-url-handler-mapping: true
             cors-configurations:
