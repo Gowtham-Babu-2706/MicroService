@@ -37,6 +37,18 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException {
         HttpSession session = request.getSession(false);
+
+        System.out.println(
+                "CALLBACK SESSION: " +
+                        (session != null ? session.getId() : "NULL")
+        );
+
+        System.out.println(
+                "CALLBACK USER ID: " +
+                        (session != null
+                                ? session.getAttribute("GITHUB_CONNECT_USER_ID")
+                                : "NO SESSION")
+        );
         if(session == null)
         {
             throw new IllegalStateException("The Session Is Lost");
@@ -83,6 +95,7 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
         }
 
         authService.connectGithubAccount(UUID.fromString(user_id),githubId,login,profileUrl,secureAccessToken);
+
 
         response.sendRedirect(frontendUrl+"/github-connected");
 
