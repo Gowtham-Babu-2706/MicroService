@@ -56,6 +56,6 @@ public class AuthController {
     public ResponseEntity<Map<String,String>> connectGithub(Principal principal, HttpServletRequest httpServletRequest)
     {
         httpServletRequest.getSession(true).setAttribute("GITHUB_CONNECT_USER_ID",principal.getName());
-        return ResponseEntity.ok(Map.of("authorizationUrl","oauth2/authorization/github"));
+        return ResponseEntity.ok(Map.of("authorizationUrl","/oauth2/authorization/github"));
     }
 }
