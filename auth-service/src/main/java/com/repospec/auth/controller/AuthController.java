@@ -7,10 +7,9 @@ import com.repospec.auth.dto.LoginRequestDto;
 import com.repospec.auth.dto.RegisterRequestDto;
 import com.repospec.auth.service.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -57,6 +56,6 @@ public class AuthController {
     public ResponseEntity<Map<String,String>> connectGithub(Principal principal, HttpServletRequest httpServletRequest)
     {
         httpServletRequest.getSession(true).setAttribute("GITHUB_CONNECT_USER_ID",principal.getName());
-        return ResponseEntity.ok(Map.of("authorizationUrl","/oauth2/authorization/github"));
+        return ResponseEntity.ok(Map.of("authorizationUrl","oauth2/authorization/github"));
     }
 }
