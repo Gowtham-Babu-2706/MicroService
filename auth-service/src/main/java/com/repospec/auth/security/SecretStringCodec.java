@@ -23,9 +23,9 @@ public class SecretStringCodec {
 
     private final SecretKey key;
     private final SecureRandom random = new SecureRandom();
-
+    @Value("${app.security.encryption-key}")
+    private String base64Key;
     public SecretStringCodec(
-            @Value("${app.security.encryption-key}") String base64Key
     ) {
 
         byte[] keyBytes = Base64.getDecoder().decode(base64Key);
