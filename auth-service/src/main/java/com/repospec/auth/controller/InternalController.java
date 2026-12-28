@@ -3,8 +3,10 @@ package com.repospec.auth.controller;
 import com.repospec.auth.dataaccess.GitHubAccountDataAccess;
 import com.repospec.auth.dto.GithubTokenResponse;
 import com.repospec.auth.entity.GithubAccount;
+import com.repospec.auth.security.SecretStringCodec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -19,9 +21,11 @@ public class InternalController {
     private String serviceSecret;
 
     private final GitHubAccountDataAccess gitHubAccountDataAccess;
+    private final SecretStringCodec secretStringCodec;
 
-    public InternalController(GitHubAccountDataAccess gitHubAccountDataAccess) {
+    public InternalController(GitHubAccountDataAccess gitHubAccountDataAccess, SecretStringCodec secretStringCodec) {
         this.gitHubAccountDataAccess = gitHubAccountDataAccess;
+        this.secretStringCodec = secretStringCodec;
     }
 
     @GetMapping("/user/{userId}/github-token")
@@ -33,6 +37,22 @@ public class InternalController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
         GithubAccount githubAccount = gitHubAccountDataAccess.findByUser_Id(userId).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND,"User Not Found"));
-        return new GithubTokenResponse(githubAccount.getAccessToken(),githubAccount.getLogin());
+        String accessToken = githubAccount.getAccessToken();
+        String login = githubAccount.getLogin();
+        String secureAccessToken ;
+        try{
+            secureAccessToken = secretStringCodec.decode(accessToken);
+        }catch (Exception e)
+        {
+            throw new IllegalStateException("the decrytion Failed"+e.getMessage());
+        }
+        return new GithubTokenResponse(secureAccessToken,login);
+    }
+
+
+    @GetMapping("/health")
+    public ResponseEntity<String> getAuthServicePulse()
+    {
+        return ResponseEntity.ok("Auth Service is Awake");
     }
 }

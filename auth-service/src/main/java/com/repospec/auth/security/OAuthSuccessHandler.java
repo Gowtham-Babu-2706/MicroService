@@ -25,16 +25,18 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
     private String frontendUrl;
     private final OAuth2AuthorizedClientService authorizedClientService;
     private final AuthService authService;
+    private final SecretStringCodec secretStringCodec;
 
     public OAuthSuccessHandler(
-            OAuth2AuthorizedClientService authorizedClientService, AuthService authService) {
+            OAuth2AuthorizedClientService authorizedClientService, AuthService authService, SecretStringCodec secretStringCodec) {
 
         this.authorizedClientService = authorizedClientService;
         this.authService = authService;
+        this.secretStringCodec = secretStringCodec;
     }
 
     @Override
-    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException, ServletException {
+    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException {
         HttpSession session = request.getSession(false);
         if(session == null)
         {
@@ -74,8 +76,14 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
         }
 
         String accessToken = oAuth2AuthorizedClient.getAccessToken().getTokenValue();
+        String secureAccessToken;
+        try{
+            secureAccessToken = secretStringCodec.encode(accessToken);
+        } catch (Exception e) {
+            throw new RuntimeException("The Codec Convertion Fails"+e.getMessage());
+        }
 
-        authService.connectGithubAccount(UUID.fromString(user_id),githubId,login,profileUrl,accessToken);
+        authService.connectGithubAccount(UUID.fromString(user_id),githubId,login,profileUrl,secureAccessToken);
 
         response.sendRedirect(frontendUrl+"/github-connected");
 
