@@ -29,13 +29,13 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http
-    ) throws Exception {
+    )  {
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
 
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/api/v1/auth/register","/api/v1/auth/login","/oauth2/**","/login/oauth2/**","/internal/**","/health/**").permitAll()
+                        .requestMatchers("/api/v1/auth/register","/api/v1/auth/login","/oauth2/**","/login/oauth2/**","/internal/**").permitAll()
                         .anyRequest().authenticated()
                 )
 

@@ -74,19 +74,6 @@ public class RepositoryController {
         return ResponseEntity.status(HttpStatus.OK).body(repositoryService.fetchAllRepoFromGitHub(githubTokenResponse));
     }
 
-    @PostMapping("/save/bulk")
-    public ResponseEntity<Void> saveAllRepo(@RequestBody List<GithubRepositoryRequest> body,@AuthenticationPrincipal Jwt jwt)
-    {
-        String subject = jwt.getSubject();
-        if(subject == null || subject.isBlank())
-        {
-            throw new IllegalStateException("the Userid Not Found");
-        }
-        UUID userId = UUID.fromString(subject);
-        repositoryService.saveAllRepo(body,userId);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
-
-    }
 
     @PostMapping("/save")
     public ResponseEntity<Void> saveRepository(@RequestBody GithubRepositoryRequest body,@AuthenticationPrincipal Jwt jwt)
