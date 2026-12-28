@@ -22,12 +22,15 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
 
     @Value("${app.frontend.url}")
     private String frontendUrl;
+
     private final OAuth2AuthorizedClientService authorizedClientService;
     private final AuthService authService;
     private final SecretStringCodec secretStringCodec;
 
     public OAuthSuccessHandler(
-            OAuth2AuthorizedClientService authorizedClientService, AuthService authService, SecretStringCodec secretStringCodec) {
+            OAuth2AuthorizedClientService authorizedClientService,
+            AuthService authService,
+            SecretStringCodec secretStringCodec) {
 
         this.authorizedClientService = authorizedClientService;
         this.authService = authService;
@@ -35,21 +38,26 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
     }
 
     @Override
-    public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException {
-        HttpSession session = request.getSession(false);
+    public void onAuthenticationSuccess(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Authentication authentication) throws IOException {
 
         System.out.println("========== GITHUB CALLBACK ==========");
+        System.out.println("CALLBACK REQUEST: " + request.getRequestURI());
+
+        // 1. Retrieve the existing session
+        HttpSession session = request.getSession(false);
 
         if (session == null) {
-            System.out.println("SESSION: NULL");
             throw new IllegalStateException("The Session Is Lost");
         }
 
-        System.out.println("SESSION EXISTS: true");
-
+        // 2. Retrieve the user ID saved during GitHub connect
         Object userIdAttribute =
                 session.getAttribute("GITHUB_CONNECT_USER_ID");
 
+        System.out.println("SESSION EXISTS: true");
         System.out.println("CONNECT USER ATTRIBUTE EXISTS: "
                 + (userIdAttribute != null));
 
@@ -61,58 +69,72 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
 
         String userId = userIdAttribute.toString();
 
+        // 3. Remove the attribute after retrieving it
         session.removeAttribute("GITHUB_CONNECT_USER_ID");
 
         System.out.println("CONNECT USER ID RETRIEVED: true");
-        if(session == null)
-        {
-            throw new IllegalStateException("The Session Is Lost");
-        }
-        String user_id = (String) session.getAttribute("GITHUB_CONNECT_USER_ID");
-        session.removeAttribute("GITHUB_CONNECT_USER_ID");
 
-        if(user_id == null)
-        {
-            throw new IllegalStateException("Github Connection Request not Found");
+        // 4. Validate OAuth authentication
+        if (!(authentication instanceof OAuth2AuthenticationToken authenticationToken)) {
+            throw new IllegalStateException("Invalid OAuth Authentication");
         }
 
-        OAuth2User oAuth2User = (OAuth2User) authentication.getPrincipal();
-        assert oAuth2User != null;
+        OAuth2User oAuth2User =
+                (OAuth2User) authenticationToken.getPrincipal();
+
         String login = oAuth2User.getAttribute("login");
         String profileUrl = oAuth2User.getAttribute("html_url");
         Integer githubIdValue = oAuth2User.getAttribute("id");
 
-        if(githubIdValue == null || login == null)
-        {
-            throw new IllegalStateException("Required Github Information is Missing");
+        if (githubIdValue == null || login == null) {
+            throw new IllegalStateException(
+                    "Required Github Information is Missing"
+            );
         }
 
         Long githubId = githubIdValue.longValue();
 
-        if(!(authentication instanceof OAuth2AuthenticationToken authenticationToken))
-        {
-            throw new IllegalStateException("Invalid Auth Authetication");
+        // 5. Retrieve GitHub access token
+        OAuth2AuthorizedClient authorizedClient =
+                authorizedClientService.loadAuthorizedClient(
+                        authenticationToken.getAuthorizedClientRegistrationId(),
+                        authenticationToken.getName()
+                );
+
+        if (authorizedClient == null ||
+                authorizedClient.getAccessToken() == null) {
+
+            throw new IllegalStateException(
+                    "Github Access Token Is Missing"
+            );
         }
 
-        OAuth2AuthorizedClient oAuth2AuthorizedClient = authorizedClientService.loadAuthorizedClient(authenticationToken.getAuthorizedClientRegistrationId(),authenticationToken.getName());
+        String accessToken =
+                authorizedClient.getAccessToken().getTokenValue();
 
-        if(oAuth2AuthorizedClient==null || oAuth2AuthorizedClient.getAccessToken() ==null)
-        {
-            throw  new IllegalStateException("Github Access Token Is missing");
-        }
-
-        String accessToken = oAuth2AuthorizedClient.getAccessToken().getTokenValue();
+        // 6. Encrypt GitHub access token
         String secureAccessToken;
-        try{
+
+        try {
             secureAccessToken = secretStringCodec.encode(accessToken);
         } catch (Exception e) {
-            throw new RuntimeException("The Codec Convertion Fails"+e.getMessage());
+            throw new RuntimeException(
+                    "GitHub Token Encryption Failed", e
+            );
         }
 
-        authService.connectGithubAccount(UUID.fromString(user_id),githubId,login,profileUrl,secureAccessToken);
+        // 7. Save GitHub account against the logged-in RepoSpec user
+        authService.connectGithubAccount(
+                UUID.fromString(userId),
+                githubId,
+                login,
+                profileUrl,
+                secureAccessToken
+        );
 
-
-        response.sendRedirect(frontendUrl+"/github-connected");
-
+        // 8. Redirect to frontend
+        response.sendRedirect(
+                frontendUrl + "/github-connected"
+        );
     }
 }
