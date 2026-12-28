@@ -38,17 +38,32 @@ public class OAuthSuccessHandler implements AuthenticationSuccessHandler {
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response, Authentication authentication) throws IOException {
         HttpSession session = request.getSession(false);
 
-        System.out.println(
-                "CALLBACK SESSION: " +
-                        (session != null ? session.getId() : "NULL")
-        );
+        System.out.println("========== GITHUB CALLBACK ==========");
 
-        System.out.println(
-                "CALLBACK USER ID: " +
-                        (session != null
-                                ? session.getAttribute("GITHUB_CONNECT_USER_ID")
-                                : "NO SESSION")
-        );
+        if (session == null) {
+            System.out.println("SESSION: NULL");
+            throw new IllegalStateException("The Session Is Lost");
+        }
+
+        System.out.println("SESSION EXISTS: true");
+
+        Object userIdAttribute =
+                session.getAttribute("GITHUB_CONNECT_USER_ID");
+
+        System.out.println("CONNECT USER ATTRIBUTE EXISTS: "
+                + (userIdAttribute != null));
+
+        if (userIdAttribute == null) {
+            throw new IllegalStateException(
+                    "Github Connection Request not Found"
+            );
+        }
+
+        String userId = userIdAttribute.toString();
+
+        session.removeAttribute("GITHUB_CONNECT_USER_ID");
+
+        System.out.println("CONNECT USER ID RETRIEVED: true");
         if(session == null)
         {
             throw new IllegalStateException("The Session Is Lost");
