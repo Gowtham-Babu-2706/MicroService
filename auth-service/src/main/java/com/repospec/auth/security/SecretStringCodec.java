@@ -1,3 +1,4 @@
+
 package com.repospec.auth.security;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -23,12 +24,26 @@ public class SecretStringCodec {
 
     private final SecretKey key;
     private final SecureRandom random = new SecureRandom();
-    @Value("${app.security.encryption-key}")
-    private String base64Key;
+
     public SecretStringCodec(
+            @Value("${app.security.encryption-key}") String base64Key
     ) {
 
-        byte[] keyBytes = Base64.getDecoder().decode(base64Key);
+        if (base64Key == null || base64Key.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Encryption key is missing"
+            );
+        }
+
+        byte[] keyBytes;
+
+        try {
+            keyBytes = Base64.getDecoder().decode(base64Key);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Encryption key must be valid Base64", e
+            );
+        }
 
         if (keyBytes.length != KEY_LENGTH) {
             throw new IllegalArgumentException(
