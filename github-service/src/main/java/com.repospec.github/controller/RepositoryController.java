@@ -2,6 +2,7 @@ package com.repospec.github.controller;
 
 import com.repospec.github.Service.RepositoryService;
 import com.repospec.github.client.AuthServiceClient;
+import com.repospec.github.dto.GitHubResponse;
 import com.repospec.github.dto.GithubRepositoryRequest;
 import com.repospec.github.dto.GithubRepositoryResponse;
 import com.repospec.github.dto.GithubTokenResponse;
@@ -32,7 +33,7 @@ public class RepositoryController {
     }
 
     @PostMapping("/fetch")
-    public ResponseEntity<List<GithubRepositoryResponse>> fetchAllRepoFromGitHub(@AuthenticationPrincipal Jwt jwt)
+    public ResponseEntity<List<GitHubResponse>> fetchAllRepoFromGitHub(@AuthenticationPrincipal Jwt jwt)
     {
         String jwtSubject = jwt.getSubject();
         assert jwtSubject != null;

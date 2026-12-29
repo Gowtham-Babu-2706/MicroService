@@ -4,11 +4,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.time.Instant;
+import java.util.UUID;
 
 @Data
 public class GithubRepositoryResponse {
 
     @JsonProperty("id")
+    private UUID id;
+
+
     private Long githubRepositoryId;
 
     private String name;

@@ -1,6 +1,7 @@
 package com.repospec.github.Service;
 
 import com.repospec.github.dataaccess.RepositoryDataAccess;
+import com.repospec.github.dto.GitHubResponse;
 import com.repospec.github.dto.GithubRepositoryRequest;
 import com.repospec.github.dto.GithubRepositoryResponse;
 import com.repospec.github.dto.GithubTokenResponse;
@@ -34,7 +35,7 @@ public class RepositoryService {
 
     }
 
-    public List<GithubRepositoryResponse> fetchAllRepoFromGitHub(GithubTokenResponse response) {
+    public List<GitHubResponse> fetchAllRepoFromGitHub(GithubTokenResponse response) {
         String token = response.getAccessToken();
 
 
@@ -43,13 +44,13 @@ public class RepositoryService {
             throw new IllegalArgumentException("Github Token Is Missing");
         }
 
-        List<GithubRepositoryResponse> allRepos = new ArrayList<>();
+        List<GitHubResponse> allRepos = new ArrayList<>();
         int page =1;
         int perPage =100;
         while(true)
         {
             int finalPage = page;
-            List<GithubRepositoryResponse> repos =restClient.get()
+            List<GitHubResponse> repos =restClient.get()
                     .uri(uriBuilder -> uriBuilder.path("/user/repos").queryParam("per_page",perPage).queryParam("page", finalPage).queryParam("type","all").build())
                     .header("Authorization","Bearer "+token.trim())
                     .retrieve()
@@ -73,6 +74,7 @@ public class RepositoryService {
     public void saveRepository(GithubRepositoryRequest repo, UUID userId) {
         Instant fetchedAt = Instant.now();
         GithubRepository githubRepository = new GithubRepository();
+
         githubRepository.setUserId(userId);
         githubRepository.setCloneUrl(repo.getCloneUrl());
         githubRepository.setCreatedAt(repo.getCreatedAt());
@@ -97,6 +99,7 @@ public class RepositoryService {
 
     private GithubRepositoryResponse toResponse(GithubRepository repo) {
         GithubRepositoryResponse response = new GithubRepositoryResponse();
+        response.setId(repo.getId());
         response.setCloneUrl(repo.getCloneUrl());
         response.setCreatedAt(repo.getCreatedAt());
         response.setDefaultBranch(repo.getDefaultBranch());
