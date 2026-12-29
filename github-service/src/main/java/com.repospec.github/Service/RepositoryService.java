@@ -8,6 +8,7 @@ import com.repospec.github.entity.GithubRepository;
 import com.repospec.github.exceptionhandling.ResourceNotFoundException;
 import jakarta.transaction.Transactional;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
@@ -157,7 +158,49 @@ public class RepositoryService {
         repositoryDataAccess.delete(githubRepository);
     }
 
-//    public List<GithubRepositoryResponse> getRepositoryBySearch(String name, String language, int star) {
-//        return null;
-//    }
+    public List<GithubRepositoryResponse> getRepositoryBySearch(String name, String language, Integer star) {
+        Specification<GithubRepository> spec = Specification.unrestricted();
+
+        if(name != null && !name.isBlank())
+        {
+            spec = spec.and(GithubRepositorySpecification.hasName(name));
+        }
+
+        if(language != null && !language.isBlank())
+        {
+            spec = spec.and(GithubRepositorySpecification.hasLanguage(language));
+        }
+        if(star != null)
+        {
+            spec = spec.and(GithubRepositorySpecification.minStars(star));
+        }
+        List<GithubRepository> filteredRepo =  repositoryDataAccess.findAll(spec);
+        List<GithubRepositoryResponse> responses = new ArrayList<>();
+        for (GithubRepository repo : filteredRepo) {
+
+            GithubRepositoryResponse response = new GithubRepositoryResponse();
+
+            response.setCloneUrl(repo.getCloneUrl());
+            response.setCreatedAt(repo.getCreatedAt());
+            response.setDefaultBranch(repo.getDefaultBranch());
+            response.setDescription(repo.getDescription());
+            response.setForks(repo.getForks());
+            response.setFullName(repo.getFullName());
+            response.setGithubRepositoryId(repo.getGithubRepositoryId());
+            response.setHtmlUrl(repo.getHtmlUrl());
+            response.setIsFork(repo.getIsFork());
+            response.setIsPrivate(repo.getIsPrivate());
+            response.setLanguage(repo.getLanguage());
+            response.setName(repo.getName());
+            response.setOpenIssues(repo.getOpenIssues());
+            response.setPushedAt(repo.getPushedAt());
+            response.setSize(repo.getSize());
+            response.setStars(repo.getStars());
+            response.setUpdatedAt(repo.getUpdatedAt());
+            responses.add(response);
+        }
+
+        return responses;
+    }
+
 }

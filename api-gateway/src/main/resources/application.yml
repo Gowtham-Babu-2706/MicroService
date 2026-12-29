@@ -54,7 +54,7 @@ spring:
             cors-configurations:
               '[/**]':
                 allowed-origins:
-                  - "${FRONTEND_URL}"
+                  - "${FRONTEND_URL:http://localhost:5173}"
                 allowed-methods:
                   - GET
                   - POST
