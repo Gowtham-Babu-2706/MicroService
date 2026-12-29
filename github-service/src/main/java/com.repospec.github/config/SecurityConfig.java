@@ -42,7 +42,13 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         auth->auth
                                 .requestMatchers("/internal/**").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/api/v1/github/repositories/search").permitAll()
+                                .requestMatchers(
+                                        HttpMethod.GET,
+                                        "/api/v1/github/repositories/search",
+                                        "/api/v1/github/repositories/*/comments",
+                                        "/api/v1/github/repositories/*/comments/*",
+                                        "/api/v1/github/repositories/*/reactions"
+                                ).permitAll()
                                 .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2->oauth2.jwt(jwt->{}))
