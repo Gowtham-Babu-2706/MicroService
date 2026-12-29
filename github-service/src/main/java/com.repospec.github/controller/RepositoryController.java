@@ -25,39 +25,6 @@ public class RepositoryController {
 
     @Value("${app.internal.service-secret}")
     private String serviceSecret;
-//
-//    1. Repository Fetch & Sync APIs
-//    Method	Endpoint	Purpose
-//    POST	/repositories/fetch	Fetch all repositories from GitHub and save/update in DB
-//    POST	/repositories/fetch/{githubRepoId}	Fetch one specific GitHub repository and save/update
-
-//2. Repository Read APIs
-//    Method	Endpoint	Purpose
-//    GET	/repositories	Get all repositories of logged-in user
-//    GET	/repositories/{id}	Get one repository using our DB repository ID
-//    GET	/repositories/github/{githubRepoId}	Get one repository using GitHub repository ID
-
-//3. Repository Search & Filter APIs
-//    Method	Endpoint	Purpose
-//    GET	/repositories/search?query=spring	Search repositories by name
-//    GET	/repositories/language/{language}	Filter by programming language
-//    GET	/repositories/visibility/{visibility}	Filter public/private repositories
-//    GET	/repositories/sort?by=stars&order=desc	Sort repositories
-
-//4. Repository Management APIs
-//    Method	Endpoint	Purpose
-//    DELETE	/repositories/{id}	Remove repository from our database
-//    DELETE	/repositories	Remove all synced repositories of logged-in user
-//    DELETE here only removes local RepoSpec records, not GitHub repositories.
-
-//5. Repository Details / Metadata APIs
-//    Method	Endpoint	Purpose
-//    GET	/repositories/{id}/readme	Get README content
-//    GET	/repositories/{id}/languages	Get repository languages
-//    GET	/repositories/{id}/contributors	Get contributors
-//    GET	/repositories/{id}/commits	Get recent commits
-//    GET	/repositories/{id}/branches	Get branches
-//    GET	/repositories/{id}/stats	Get repository statistics
 
     public RepositoryController(AuthServiceClient authServiceClient, RepositoryService repositoryService) {
         this.authServiceClient = authServiceClient;
@@ -108,11 +75,16 @@ public class RepositoryController {
 
 
     @GetMapping("/search")
-    public ResponseEntity<List<GithubRepositoryResponse>> getRepositoryBySearch(@RequestParam String name,@RequestParam String language,@RequestParam Integer star)
+    public ResponseEntity<List<GithubRepositoryResponse>> getRepositoryBySearch(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String language,
+            @RequestParam(required = false) Integer star,
+            @RequestParam(required = false) Integer forks,
+            @RequestParam(required = false) Boolean isFork,
+            @RequestParam(required = false) String branch)
     {
-        List<GithubRepositoryResponse> repositoryResponse = repositoryService.getRepositoryBySearch(name,language,star);
+        List<GithubRepositoryResponse> repositoryResponse = repositoryService.getRepositoryBySearch(name, language, star, forks, isFork, branch);
         return ResponseEntity.status(HttpStatus.OK).body(repositoryResponse);
-
     }
 
     @DeleteMapping("/{id}")

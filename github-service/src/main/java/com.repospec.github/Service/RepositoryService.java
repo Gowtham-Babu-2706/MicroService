@@ -95,41 +95,7 @@ public class RepositoryService {
         repositoryDataAccess.save(githubRepository);
     }
 
-    public List<GithubRepositoryResponse> getAllMyRepositories(UUID userId) {
-
-        List<GithubRepository> repositories =
-                repositoryDataAccess.findAllByUserId(userId);
-
-        List<GithubRepositoryResponse> responses = new ArrayList<>();
-        for (GithubRepository repo : repositories) {
-
-            GithubRepositoryResponse response = new GithubRepositoryResponse();
-
-            response.setCloneUrl(repo.getCloneUrl());
-            response.setCreatedAt(repo.getCreatedAt());
-            response.setDefaultBranch(repo.getDefaultBranch());
-            response.setDescription(repo.getDescription());
-            response.setForks(repo.getForks());
-            response.setFullName(repo.getFullName());
-            response.setGithubRepositoryId(repo.getGithubRepositoryId());
-            response.setHtmlUrl(repo.getHtmlUrl());
-            response.setIsFork(repo.getIsFork());
-            response.setIsPrivate(repo.getIsPrivate());
-            response.setLanguage(repo.getLanguage());
-            response.setName(repo.getName());
-            response.setOpenIssues(repo.getOpenIssues());
-            response.setPushedAt(repo.getPushedAt());
-            response.setSize(repo.getSize());
-            response.setStars(repo.getStars());
-            response.setUpdatedAt(repo.getUpdatedAt());
-            responses.add(response);
-        }
-
-        return responses;
-    }
-
-    public GithubRepositoryResponse getRepositoryById(UUID id) {
-        GithubRepository repo = repositoryDataAccess.findById(id).orElseThrow(()-> new ResourceNotFoundException("The Repository didnt exist"));
+    private GithubRepositoryResponse toResponse(GithubRepository repo) {
         GithubRepositoryResponse response = new GithubRepositoryResponse();
         response.setCloneUrl(repo.getCloneUrl());
         response.setCreatedAt(repo.getCreatedAt());
@@ -151,6 +117,18 @@ public class RepositoryService {
         return response;
     }
 
+    public List<GithubRepositoryResponse> getAllMyRepositories(UUID userId) {
+        return repositoryDataAccess.findAllByUserId(userId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
+    }
+
+    public GithubRepositoryResponse getRepositoryById(UUID id) {
+        GithubRepository repo = repositoryDataAccess.findById(id).orElseThrow(()-> new ResourceNotFoundException("The Repository didnt exist"));
+        return toResponse(repo);
+    }
+
 
     @Transactional
     public void deleteRepositoryById(UUID id, UUID userId) {
@@ -158,12 +136,21 @@ public class RepositoryService {
         repositoryDataAccess.delete(githubRepository);
     }
 
-    public List<GithubRepositoryResponse> getRepositoryBySearch(String name, String language, Integer star) {
-        Specification<GithubRepository> spec = Specification.unrestricted();
+    public List<GithubRepositoryResponse> getRepositoryBySearch(
+            String name,
+            String language,
+            Integer star,
+            Integer forks,
+            Boolean isFork,
+            String branch) {
+        Specification<GithubRepository> spec = GithubRepositorySpecification.isPrivate(false);
 
         if(name != null && !name.isBlank())
         {
-            spec = spec.and(GithubRepositorySpecification.hasName(name));
+            spec = spec.and(
+                    GithubRepositorySpecification.hasName(name)
+                            .or(GithubRepositorySpecification.hasDescription(name))
+            );
         }
 
         if(language != null && !language.isBlank())
@@ -174,33 +161,23 @@ public class RepositoryService {
         {
             spec = spec.and(GithubRepositorySpecification.minStars(star));
         }
-        List<GithubRepository> filteredRepo =  repositoryDataAccess.findAll(spec);
-        List<GithubRepositoryResponse> responses = new ArrayList<>();
-        for (GithubRepository repo : filteredRepo) {
-
-            GithubRepositoryResponse response = new GithubRepositoryResponse();
-
-            response.setCloneUrl(repo.getCloneUrl());
-            response.setCreatedAt(repo.getCreatedAt());
-            response.setDefaultBranch(repo.getDefaultBranch());
-            response.setDescription(repo.getDescription());
-            response.setForks(repo.getForks());
-            response.setFullName(repo.getFullName());
-            response.setGithubRepositoryId(repo.getGithubRepositoryId());
-            response.setHtmlUrl(repo.getHtmlUrl());
-            response.setIsFork(repo.getIsFork());
-            response.setIsPrivate(repo.getIsPrivate());
-            response.setLanguage(repo.getLanguage());
-            response.setName(repo.getName());
-            response.setOpenIssues(repo.getOpenIssues());
-            response.setPushedAt(repo.getPushedAt());
-            response.setSize(repo.getSize());
-            response.setStars(repo.getStars());
-            response.setUpdatedAt(repo.getUpdatedAt());
-            responses.add(response);
+        if(forks != null)
+        {
+            spec = spec.and(GithubRepositorySpecification.minForks(forks));
+        }
+        if(isFork != null)
+        {
+            spec = spec.and(GithubRepositorySpecification.isFork(isFork));
+        }
+        if(branch != null && !branch.isBlank())
+        {
+            spec = spec.and(GithubRepositorySpecification.hasDefaultBranch(branch));
         }
 
-        return responses;
+        return repositoryDataAccess.findAll(spec)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
 }
