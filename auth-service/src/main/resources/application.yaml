@@ -18,7 +18,8 @@ spring:
             redirect-uri: ${GITHUB_REDIRECT_URI:http://localhost:8080/login/oauth2/code/github}
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
+
 
 server:
   port: ${PORT:8081}
