@@ -28,7 +28,7 @@ target/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
-
+/home/gowtham/Repospec/community-service/src/main/resources/Keys/public.pem
 /src/main/resource/Keys/public.pem
 ### VS Code ###
 .vscode/

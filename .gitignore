@@ -9,6 +9,8 @@ __pycache__/
 venv/
 .venv/
 
+
+/home/gowtham/Repospec/community-service/src/main/resources/Keys/public.pem
 # IDE
 .idea/
 .vscode/
