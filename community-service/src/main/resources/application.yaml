@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: community-service
+
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+server:
+  port: ${PORT:8083}
+
+app:
+  frontend:
+    url: ${FRONTEND_URL:http://localhost:5173}
+
+
