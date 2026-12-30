@@ -1,4 +1,4 @@
-package com.repospec.community;
+package com.repospec.community.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
