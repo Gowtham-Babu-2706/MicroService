@@ -29,5 +29,6 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
+/src/main/resource/Keys/public.pem
 ### VS Code ###
 .vscode/
