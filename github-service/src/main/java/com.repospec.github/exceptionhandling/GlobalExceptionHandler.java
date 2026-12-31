@@ -1,6 +1,7 @@
 package com.repospec.github.exceptionhandling;
 
 import com.repospec.github.dto.ErrorResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -10,6 +11,13 @@ import java.time.LocalDateTime;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException exception)
+    {
+        ErrorResponse errorResponse = new ErrorResponse(409, "Resource conflict or duplicate action", LocalDateTime.now().toString());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
+    }
 
     @ExceptionHandler
     public ResponseEntity<ErrorResponse> handleBadRequestException(BadRequestException exception)

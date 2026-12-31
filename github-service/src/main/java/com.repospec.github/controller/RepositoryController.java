@@ -44,7 +44,7 @@ public class RepositoryController {
 
 
     @PostMapping("/save")
-    public ResponseEntity<Void> saveRepository(@RequestBody GithubRepositoryRequest body,@AuthenticationPrincipal Jwt jwt)
+    public ResponseEntity<GithubRepositoryResponse> saveRepository(@RequestBody GithubRepositoryRequest body,@AuthenticationPrincipal Jwt jwt)
     {
         String subject = jwt.getSubject();
         if(subject == null || subject.isBlank())
@@ -52,8 +52,7 @@ public class RepositoryController {
             throw new IllegalStateException("the Userid Not Found");
         }
         UUID userId = UUID.fromString(subject);
-        repositoryService.saveRepository(body,userId);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        return ResponseEntity.status(HttpStatus.CREATED).body(repositoryService.saveRepository(body,userId));
     }
 
     @GetMapping
@@ -69,9 +68,12 @@ public class RepositoryController {
         return ResponseEntity.status(HttpStatus.OK).body(repositoryResponses);
     }
     @GetMapping("/{id}")
-    public ResponseEntity<GithubRepositoryResponse> getRepositoryById(@PathVariable UUID id)
+    public ResponseEntity<GithubRepositoryResponse> getRepositoryById(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt)
     {
-        return ResponseEntity.status(HttpStatus.OK).body(repositoryService.getRepositoryById(id));
+        UUID requesterId = (jwt != null && jwt.getSubject() != null && !jwt.getSubject().isBlank())
+                ? UUID.fromString(jwt.getSubject())
+                : null;
+        return ResponseEntity.status(HttpStatus.OK).body(repositoryService.getRepositoryById(id, requesterId));
     }
 
 

@@ -13,4 +13,5 @@ import java.util.UUID;
 public interface RepositoryDataAccess extends JpaRepository<GithubRepository, UUID>, JpaSpecificationExecutor<GithubRepository> {
     List<GithubRepository> findAllByUserId(UUID userId);
     Optional<GithubRepository> findByUserIdAndId(UUID userId, UUID id);
+    Optional<GithubRepository> findByUserIdAndGithubRepositoryId(UUID userId, Long githubRepositoryId);
 }

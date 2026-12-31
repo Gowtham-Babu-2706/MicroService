@@ -35,6 +35,16 @@ spring:
               predicates:
                 - Path=/api/v1/repo/**
 
+            - id: community-service
+              uri: ${COMMUNITY_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/community/**
+
+            - id: community-service-ws
+              uri: ${COMMUNITY_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/ws/**,/ws-native/**
+
             - id: auth-service-health
               uri: ${AUTH_SERVICE_URL:http://localhost:8081}
               predicates:
@@ -46,6 +56,13 @@ spring:
               uri: ${GITHUB_SERVICE_URL:http://localhost:8082}
               predicates:
                 - Path=/api/v1/internal/github/health
+              filters:
+                - SetPath=/internal/health
+
+            - id: community-service-health
+              uri: ${COMMUNITY_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/v1/internal/community/health
               filters:
                 - SetPath=/internal/health
 

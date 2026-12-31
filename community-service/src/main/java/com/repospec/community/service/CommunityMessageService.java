@@ -6,6 +6,9 @@ import com.repospec.community.dto.SendMessageRequest;
 import com.repospec.community.entity.CommunityMessage;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -16,8 +19,26 @@ public class CommunityMessageService {
         this.communityMessageDataAccess = communityMessageDataAccess;
     }
 
+    private MessageResponse toResponse(CommunityMessage msg) {
+        return new MessageResponse(
+                msg.getId(),
+                msg.getUserId(),
+                msg.getUsername(),
+                msg.getContent(),
+                msg.getCreatedAt()
+        );
+    }
+
+    public List<MessageResponse> getRecentMessages() {
+        List<CommunityMessage> recent = new ArrayList<>(
+                communityMessageDataAccess.findTop50ByOrderByCreatedAtDesc()
+        );
+        Collections.reverse(recent);
+        return recent.stream().map(this::toResponse).toList();
+    }
+
     public MessageResponse saveMessage(UUID userId, SendMessageRequest request) {
-        if(request.getContent()==null || request.getContent().isBlank())
+        if(request == null || request.getContent()==null || request.getContent().isBlank())
         {
             throw new IllegalArgumentException("Message Cannot Be Empty");
         }
@@ -27,7 +48,10 @@ public class CommunityMessageService {
         CommunityMessage msg = new CommunityMessage();
         msg.setContent(request.getContent().trim());
         msg.setUserId(userId);
+        if (request.getUsername() != null && !request.getUsername().isBlank()) {
+            msg.setUsername(request.getUsername().trim());
+        }
         CommunityMessage savedMessage = communityMessageDataAccess.save(msg);
-        return new MessageResponse(savedMessage.getId(),savedMessage.getUserId(),savedMessage.getContent(),savedMessage.getCreatedAt());
+        return toResponse(savedMessage);
     }
 }

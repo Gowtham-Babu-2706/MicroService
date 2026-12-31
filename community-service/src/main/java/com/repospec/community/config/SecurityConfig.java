@@ -41,6 +41,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(
                         request-> request
+                                .requestMatchers("/ws/**", "/ws-native/**", "/internal/**").permitAll()
                                 .anyRequest()
                                 .authenticated()
                 )

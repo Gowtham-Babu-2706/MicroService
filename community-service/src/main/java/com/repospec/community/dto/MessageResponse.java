@@ -13,6 +13,7 @@ import java.util.UUID;
 public class MessageResponse {
     private UUID id;
     private UUID userId;
+    private String username;
     private String content;
     private Instant createdAt;
 

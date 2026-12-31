@@ -44,7 +44,7 @@ public class SecurityConfig {
                                 .requestMatchers("/internal/**").permitAll()
                                 .requestMatchers(
                                         HttpMethod.GET,
-                                        "/api/v1/github/repositories/search",
+                                        "/api/v1/github/repositories/*",
                                         "/api/v1/github/repositories/*/comments",
                                         "/api/v1/github/repositories/*/comments/*",
                                         "/api/v1/github/repositories/*/reactions"

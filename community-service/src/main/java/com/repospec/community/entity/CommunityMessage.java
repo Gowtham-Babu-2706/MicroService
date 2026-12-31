@@ -25,6 +25,9 @@ public class CommunityMessage {
     @Column(name = "user_id",nullable = false)
     private UUID userId;
 
+    @Column(name = "username")
+    private String username;
+
     @Column(nullable = false,length = 2000)
     private String content;
 

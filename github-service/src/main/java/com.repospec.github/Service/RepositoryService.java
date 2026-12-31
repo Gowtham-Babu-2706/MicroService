@@ -71,9 +71,11 @@ public class RepositoryService {
 
 
 
-    public void saveRepository(GithubRepositoryRequest repo, UUID userId) {
+    public GithubRepositoryResponse saveRepository(GithubRepositoryRequest repo, UUID userId) {
         Instant fetchedAt = Instant.now();
-        GithubRepository githubRepository = new GithubRepository();
+        GithubRepository githubRepository = repositoryDataAccess
+                .findByUserIdAndGithubRepositoryId(userId, repo.getGithubRepositoryId())
+                .orElseGet(GithubRepository::new);
 
         githubRepository.setUserId(userId);
         githubRepository.setCloneUrl(repo.getCloneUrl());
@@ -94,7 +96,8 @@ public class RepositoryService {
         githubRepository.setSize(repo.getSize());
         githubRepository.setStars(repo.getStars());
         githubRepository.setUpdatedAt(repo.getUpdatedAt());
-        repositoryDataAccess.save(githubRepository);
+        GithubRepository saved = repositoryDataAccess.save(githubRepository);
+        return toResponse(saved);
     }
 
     private GithubRepositoryResponse toResponse(GithubRepository repo) {
@@ -127,8 +130,11 @@ public class RepositoryService {
                 .toList();
     }
 
-    public GithubRepositoryResponse getRepositoryById(UUID id) {
+    public GithubRepositoryResponse getRepositoryById(UUID id, UUID requesterId) {
         GithubRepository repo = repositoryDataAccess.findById(id).orElseThrow(()-> new ResourceNotFoundException("The Repository didnt exist"));
+        if (Boolean.TRUE.equals(repo.getIsPrivate()) && (requesterId == null || !repo.getUserId().equals(requesterId))) {
+            throw new ResourceNotFoundException("The Repository didnt exist");
+        }
         return toResponse(repo);
     }
 

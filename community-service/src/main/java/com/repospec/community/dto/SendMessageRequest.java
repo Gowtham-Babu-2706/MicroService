@@ -10,5 +10,6 @@ import lombok.NoArgsConstructor;
 public class SendMessageRequest {
 
     private String content;
+    private String username;
 
 }
