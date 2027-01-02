@@ -8,6 +8,7 @@ import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,11 +33,13 @@ public class CommunityChatController {
     @MessageMapping("/community/send")
     public void sendMessage(SendMessageRequest request, Principal principal)
     {
-        if (principal == null || principal.getName() == null || principal.getName().isBlank()) {
+        if (!(principal instanceof JwtAuthenticationToken authentication)) {
             throw new IllegalStateException("Authenticated user required");
         }
-        UUID userId = UUID.fromString(principal.getName());
-        MessageResponse savedMessage = communityMessageService.saveMessage(userId, request);
+        Jwt jwt = authentication.getToken();
+        UUID userId = UUID.fromString(jwt.getSubject());
+        String username = jwt.getClaimAsString("username");
+        MessageResponse savedMessage = communityMessageService.saveMessage(userId, request,username);
         messagingTemplate.convertAndSend("/topic/community", savedMessage);
     }
 
@@ -52,7 +55,8 @@ public class CommunityChatController {
             @RequestBody SendMessageRequest request,
             @AuthenticationPrincipal Jwt jwt) {
         UUID userId = UUID.fromString(jwt.getSubject());
-        MessageResponse savedMessage = communityMessageService.saveMessage(userId, request);
+        String username = jwt.getClaimAsString("username");
+        MessageResponse savedMessage = communityMessageService.saveMessage(userId, request, username);
         messagingTemplate.convertAndSend("/topic/community", savedMessage);
         return ResponseEntity.ok(savedMessage);
     }

@@ -37,7 +37,7 @@ public class CommunityMessageService {
         return recent.stream().map(this::toResponse).toList();
     }
 
-    public MessageResponse saveMessage(UUID userId, SendMessageRequest request) {
+    public MessageResponse saveMessage(UUID userId, SendMessageRequest request, String username) {
         if(request == null || request.getContent()==null || request.getContent().isBlank())
         {
             throw new IllegalArgumentException("Message Cannot Be Empty");
@@ -48,9 +48,7 @@ public class CommunityMessageService {
         CommunityMessage msg = new CommunityMessage();
         msg.setContent(request.getContent().trim());
         msg.setUserId(userId);
-        if (request.getUsername() != null && !request.getUsername().isBlank()) {
-            msg.setUsername(request.getUsername().trim());
-        }
+        msg.setUsername(username);
         CommunityMessage savedMessage = communityMessageDataAccess.save(msg);
         return toResponse(savedMessage);
     }

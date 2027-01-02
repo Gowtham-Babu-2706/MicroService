@@ -52,7 +52,7 @@ public class JwtService {
     public String generateToken(String userid,String username)
     {
         Map<String,Object> claims = new HashMap<>();
-        claims.put("Username",username);
+        claims.put("username",username);
         Date now = new Date();
         return Jwts.builder()
                 .claims(claims)
