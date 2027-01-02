@@ -1,3 +1,4 @@
+
 package com.repospec.community.controller;
 
 import com.repospec.community.dto.MessageResponse;
@@ -25,21 +26,28 @@ public class CommunityChatController {
     private final SimpMessagingTemplate messagingTemplate;
     private final CommunityMessageService communityMessageService;
 
-    public CommunityChatController(SimpMessagingTemplate messagingTemplate, CommunityMessageService communityMessageService) {
+    public CommunityChatController(
+            SimpMessagingTemplate messagingTemplate,
+            CommunityMessageService communityMessageService) {
         this.messagingTemplate = messagingTemplate;
         this.communityMessageService = communityMessageService;
     }
 
     @MessageMapping("/community/send")
-    public void sendMessage(SendMessageRequest request, Principal principal)
-    {
+    public void sendMessage(SendMessageRequest request, Principal principal) {
+
         if (!(principal instanceof JwtAuthenticationToken authentication)) {
             throw new IllegalStateException("Authenticated user required");
         }
+
         Jwt jwt = authentication.getToken();
+
         UUID userId = UUID.fromString(jwt.getSubject());
         String username = jwt.getClaimAsString("username");
-        MessageResponse savedMessage = communityMessageService.saveMessage(userId, request,username);
+
+        MessageResponse savedMessage =
+                communityMessageService.saveMessage(userId, request, username);
+
         messagingTemplate.convertAndSend("/topic/community", savedMessage);
     }
 
@@ -54,10 +62,15 @@ public class CommunityChatController {
     public ResponseEntity<MessageResponse> postMessage(
             @RequestBody SendMessageRequest request,
             @AuthenticationPrincipal Jwt jwt) {
+
         UUID userId = UUID.fromString(jwt.getSubject());
         String username = jwt.getClaimAsString("username");
-        MessageResponse savedMessage = communityMessageService.saveMessage(userId, request, username);
+
+        MessageResponse savedMessage =
+                communityMessageService.saveMessage(userId, request, username);
+
         messagingTemplate.convertAndSend("/topic/community", savedMessage);
+
         return ResponseEntity.ok(savedMessage);
     }
 
