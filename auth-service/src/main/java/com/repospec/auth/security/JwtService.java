@@ -14,6 +14,8 @@ import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 public class JwtService {
@@ -47,10 +49,13 @@ public class JwtService {
         publicKey = keyFactory.generatePublic(new X509EncodedKeySpec(publicBytes));
     }
 
-    public String generateToken(String userid)
+    public String generateToken(String userid,String username)
     {
+        Map<String,Object> claims = new HashMap<>();
+        claims.put("username",username);
         Date now = new Date();
         return Jwts.builder()
+                .claims(claims)
                 .subject(userid)
                 .issuedAt(now)
                 .expiration(new Date(now.getTime() + expiration))

@@ -1,8 +1,7 @@
+
 package com.repospec.community.service;
 
-import com.repospec.community.Client.AuthServiceClient;
 import com.repospec.community.dataaccess.CommunityMessageDataAccess;
-import com.repospec.community.dto.CommunityServiceResponse;
 import com.repospec.community.dto.MessageResponse;
 import com.repospec.community.dto.SendMessageRequest;
 import com.repospec.community.entity.CommunityMessage;
@@ -15,11 +14,11 @@ import java.util.UUID;
 
 @Service
 public class CommunityMessageService {
+
     private final CommunityMessageDataAccess communityMessageDataAccess;
-    private AuthServiceClient authServiceClient;
 
-
-    public CommunityMessageService(CommunityMessageDataAccess communityMessageDataAccess) {
+    public CommunityMessageService(
+            CommunityMessageDataAccess communityMessageDataAccess) {
         this.communityMessageDataAccess = communityMessageDataAccess;
     }
 
@@ -34,28 +33,46 @@ public class CommunityMessageService {
     }
 
     public List<MessageResponse> getRecentMessages() {
+
         List<CommunityMessage> recent = new ArrayList<>(
                 communityMessageDataAccess.findTop50ByOrderByCreatedAtDesc()
         );
+
         Collections.reverse(recent);
-        return recent.stream().map(this::toResponse).toList();
+
+        return recent.stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public MessageResponse saveMessage(UUID userId, SendMessageRequest request,String secret) {
+    public MessageResponse saveMessage(
+            UUID userId,
+            SendMessageRequest request,
+            String username) {
 
-        if(request == null || request.getContent()==null || request.getContent().isBlank())
-        {
+        if (request == null ||
+                request.getContent() == null ||
+                request.getContent().isBlank()) {
             throw new IllegalArgumentException("Message Cannot Be Empty");
         }
-        if(request.getContent().length()>2000){
+
+        if (request.getContent().length() > 2000) {
             throw new IllegalArgumentException("Message is too Long");
         }
-        CommunityServiceResponse response = authServiceClient.me(userId,secret);
+
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Username is required");
+        }
+
         CommunityMessage msg = new CommunityMessage();
+
         msg.setContent(request.getContent().trim());
         msg.setUserId(userId);
-        msg.setUsername(response.getUsername());
-        CommunityMessage savedMessage = communityMessageDataAccess.save(msg);
+        msg.setUsername(username);
+
+        CommunityMessage savedMessage =
+                communityMessageDataAccess.save(msg);
+
         return toResponse(savedMessage);
     }
 }
