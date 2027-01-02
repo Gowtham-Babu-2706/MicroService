@@ -1,12 +1,8 @@
 package com.repospec.auth.controller;
 
 import com.repospec.auth.dataaccess.GitHubAccountDataAccess;
-import com.repospec.auth.dataaccess.UserDataAccess;
-import com.repospec.auth.dto.CommunityServiceResponse;
 import com.repospec.auth.dto.GithubTokenResponse;
 import com.repospec.auth.entity.GithubAccount;
-import com.repospec.auth.entity.UserEntity;
-import com.repospec.auth.exception.UserNotFoundException;
 import com.repospec.auth.security.SecretStringCodec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -25,12 +21,10 @@ public class InternalController {
 
     private final GitHubAccountDataAccess gitHubAccountDataAccess;
     private final SecretStringCodec secretStringCodec;
-    private final UserDataAccess userDataAccess;
 
-    public InternalController(GitHubAccountDataAccess gitHubAccountDataAccess, SecretStringCodec secretStringCodec, UserDataAccess userDataAccess) {
+    public InternalController(GitHubAccountDataAccess gitHubAccountDataAccess, SecretStringCodec secretStringCodec) {
         this.gitHubAccountDataAccess = gitHubAccountDataAccess;
         this.secretStringCodec = secretStringCodec;
-        this.userDataAccess = userDataAccess;
     }
 
     @GetMapping("/user/{userId}/github-token")
@@ -54,24 +48,6 @@ public class InternalController {
         return new GithubTokenResponse(secureAccessToken,login);
     }
 
-
-    @GetMapping("/user/{userId}/me")
-    public CommunityServiceResponse me(@PathVariable UUID userId,@RequestHeader("X-Internal-Service-Key") String provideSecret)
-    {
-        boolean isValid = MessageDigest.isEqual(serviceSecret.getBytes(StandardCharsets.UTF_8),provideSecret.getBytes(StandardCharsets.UTF_8));
-        if(!isValid)
-        {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
-        UserEntity user = userDataAccess.findById(userId).orElseThrow(()-> new UserNotFoundException("User Not Found"));
-
-        CommunityServiceResponse response = new CommunityServiceResponse();
-        response.setEmail(user.getEmail());
-        response.setGithubUsername(user.getGithubAccount().getLogin());
-        response.setUsername(user.getUsername());
-        response.setUserid(user.getId());
-        return response;
-    }
 
 
     @GetMapping("/health")
