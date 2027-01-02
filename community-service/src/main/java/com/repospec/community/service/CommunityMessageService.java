@@ -1,6 +1,8 @@
 package com.repospec.community.service;
 
+import com.repospec.community.Client.AuthServiceClient;
 import com.repospec.community.dataaccess.CommunityMessageDataAccess;
+import com.repospec.community.dto.CommunityServiceResponse;
 import com.repospec.community.dto.MessageResponse;
 import com.repospec.community.dto.SendMessageRequest;
 import com.repospec.community.entity.CommunityMessage;
@@ -14,6 +16,8 @@ import java.util.UUID;
 @Service
 public class CommunityMessageService {
     private final CommunityMessageDataAccess communityMessageDataAccess;
+    private AuthServiceClient authServiceClient;
+
 
     public CommunityMessageService(CommunityMessageDataAccess communityMessageDataAccess) {
         this.communityMessageDataAccess = communityMessageDataAccess;
@@ -37,7 +41,8 @@ public class CommunityMessageService {
         return recent.stream().map(this::toResponse).toList();
     }
 
-    public MessageResponse saveMessage(UUID userId, SendMessageRequest request) {
+    public MessageResponse saveMessage(UUID userId, SendMessageRequest request,String secret) {
+
         if(request == null || request.getContent()==null || request.getContent().isBlank())
         {
             throw new IllegalArgumentException("Message Cannot Be Empty");
@@ -45,12 +50,11 @@ public class CommunityMessageService {
         if(request.getContent().length()>2000){
             throw new IllegalArgumentException("Message is too Long");
         }
+        CommunityServiceResponse response = authServiceClient.me(userId,secret);
         CommunityMessage msg = new CommunityMessage();
         msg.setContent(request.getContent().trim());
         msg.setUserId(userId);
-        if (request.getUsername() != null && !request.getUsername().isBlank()) {
-            msg.setUsername(request.getUsername().trim());
-        }
+        msg.setUsername(response.getUsername());
         CommunityMessage savedMessage = communityMessageDataAccess.save(msg);
         return toResponse(savedMessage);
     }

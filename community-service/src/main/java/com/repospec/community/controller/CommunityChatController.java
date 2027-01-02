@@ -3,6 +3,7 @@ package com.repospec.community.controller;
 import com.repospec.community.dto.MessageResponse;
 import com.repospec.community.dto.SendMessageRequest;
 import com.repospec.community.service.CommunityMessageService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -24,6 +25,9 @@ public class CommunityChatController {
     private final SimpMessagingTemplate messagingTemplate;
     private final CommunityMessageService communityMessageService;
 
+    @Value("${app.internal.service-secret}")
+    private String internalSecret;
+
     public CommunityChatController(SimpMessagingTemplate messagingTemplate, CommunityMessageService communityMessageService) {
         this.messagingTemplate = messagingTemplate;
         this.communityMessageService = communityMessageService;
@@ -36,7 +40,7 @@ public class CommunityChatController {
             throw new IllegalStateException("Authenticated user required");
         }
         UUID userId = UUID.fromString(principal.getName());
-        MessageResponse savedMessage = communityMessageService.saveMessage(userId, request);
+        MessageResponse savedMessage = communityMessageService.saveMessage(userId, request,internalSecret);
         messagingTemplate.convertAndSend("/topic/community", savedMessage);
     }
 
@@ -52,7 +56,7 @@ public class CommunityChatController {
             @RequestBody SendMessageRequest request,
             @AuthenticationPrincipal Jwt jwt) {
         UUID userId = UUID.fromString(jwt.getSubject());
-        MessageResponse savedMessage = communityMessageService.saveMessage(userId, request);
+        MessageResponse savedMessage = communityMessageService.saveMessage(userId, request,internalSecret);
         messagingTemplate.convertAndSend("/topic/community", savedMessage);
         return ResponseEntity.ok(savedMessage);
     }

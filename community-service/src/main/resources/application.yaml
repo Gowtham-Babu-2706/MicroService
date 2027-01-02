@@ -21,4 +21,11 @@ app:
   jwt:
     public-key-location: file:${JWT_PUBLIC_KEY_PATH}
 
+  auth:
+    auth-service:
+      url: ${AUTH_SERVICE_URL:http://localhost:8081}
+
+  internal:
+    service-secret: ${INTERNAL_SERVICE_SECRET}
+
 
