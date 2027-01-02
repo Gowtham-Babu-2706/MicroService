@@ -58,7 +58,7 @@ public class AuthService {
         user.setEmail(requestData.getEmail());
         user.setPassword(passwordEncoder.encode(requestData.getPassword()));
         UserEntity saveduser = userDataAccess.save(user);
-        return buildAuthResponse(saveduser, jwtService.generateToken(String.valueOf(saveduser.getId())));
+        return buildAuthResponse(saveduser, jwtService.generateToken(String.valueOf(saveduser.getId()),user.getUsername()));
     }
 
     public AuthResponse userLogin(LoginRequestDto requestData) {
@@ -77,7 +77,7 @@ public class AuthService {
         }
 
         // 3. Generate response
-        return buildAuthResponse(user, jwtService.generateToken(String.valueOf(user.getId())));
+        return buildAuthResponse(user, jwtService.generateToken(String.valueOf(user.getId()), user.getUsername()));
     }
 
     public AuthResponse me(String authHeader)
@@ -101,7 +101,7 @@ public class AuthService {
         }
         user.setPassword(passwordEncoder.encode(changingRequest.getNewPassword()));
         UserEntity savedUser = userDataAccess.save(user);
-        return buildAuthResponse(savedUser, jwtService.generateToken(String.valueOf(savedUser.getId())));
+        return buildAuthResponse(savedUser, jwtService.generateToken(String.valueOf(savedUser.getId()), user.getUsername()));
     }
 
     @Transactional
